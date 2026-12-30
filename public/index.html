@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1f2024" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>KoraPay</title>
+  <style>
+    :root { --bg: #f4f5f7; --card: #ffffff; --dark: #1f2024; --accent: #5b21b6; --orange: #ea580c; --muted: #6b7280; --border: #e5e7eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #e5e7eb; display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; padding-bottom: 76px; position: relative; overflow-x: hidden; }
+    .hidden { display: none !important; }
+    .btn-dark { background: var(--dark); color: #fff; border: none; border-radius: 10px; padding: 13px; font-weight: 600; font-size: 15px; width: 100%; cursor: pointer; }
+    .btn-dark:active { opacity: 0.85; }
+    .btn-sm { padding: 8px 16px; border-radius: 20px; width: auto; font-size: 13px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+
+    /* Auth */
+    .auth-box { padding: 48px 20px; }
+    .auth-logo { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg,#1f2024,#5b21b6); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; margin-bottom:14px; }
+    .auth-box h1 { font-size: 26px; margin-bottom: 6px; color: var(--dark); }
+    .input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; font-size: 14px; background: #fff; }
+
+    /* Home */
+    .notice-banner { margin: 10px 12px; background: linear-gradient(135deg, #2b180b, #0f0f12); color: #fff; border-radius: 16px; padding: 16px; position: relative; overflow: hidden; }
+    .notice-banner h2 { color: #f6c48a; font-size: 18px; margin-bottom: 6px; }
+    .notice-banner p { font-size: 11px; color: #d1d5db; line-height: 1.5; max-width: 78%; }
+    .notice-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; box-shadow: 0 6px 18px rgba(234,88,12,0.4); }
+    .notice-btn { margin-top: 10px; background: linear-gradient(90deg, #d97706, #b45309); border: none; color: #fff; padding: 5px 14px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .ticker { background: #fff; margin: 0 12px 10px; padding: 8px 12px; border-radius: 10px; font-size: 12px; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ratio-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; align-items: center; }
+    .ratio-right { border-left: 1px solid var(--border); padding-left: 14px; text-align: center; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .stat-tile { background: #f3f4f6; padding: 12px; border-radius: 10px; }
+    .stat-tile .lbl { font-size: 12px; color: var(--muted); }
+    .stat-tile .val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--dark); }
+    .quota-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .quota-pill { background: var(--dark); color: #fff; padding: 4px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .task-card { width: 132px; background: #fff; border-radius: 12px; padding: 12px; text-align: center; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin: 10px 12px; cursor: pointer; }
+    .hot-tag { position: absolute; top: 0; left: 0; background: #ea580c; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 12px 0 8px 0; }
+
+    /* Deposit / Market */
+    .top-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .top-tab { padding: 14px; text-align: center; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+    .top-tab.active { color: var(--dark); border-bottom-color: var(--dark); }
+    .mini-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; background: #f9fafb; padding: 10px; border-radius: 10px; margin-top: 10px; }
+    .filter-row { display: flex; gap: 8px; margin: 10px 12px; align-items: center; }
+    .filter-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 16px; font-size: 13px; background: #fff; width: 100%; }
+    .sort-btn { background: #e5e7eb; border: none; padding: 8px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .slab-card { background: #fff; margin: 10px 12px; padding: 14px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .slab-top { display: flex; justify-content: space-between; align-items: center; }
+    .slab-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+    .badge-bank { border: 1px solid #ef4444; color: #ef4444; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+    .slab-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; font-size: 13px; }
+
+    /* Assets */
+    .assets-header { padding: 16px 14px 8px; display: flex; justify-content: space-between; align-items: center; }
+    .bal-dark { background: #26272b; color: #fff; border-radius: 14px 14px 0 0; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .bal-body { background: #fff; border-radius: 0 0 14px 14px; padding: 12px; }
+    .func-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; margin-top: 12px; }
+    .func-item { cursor: pointer; font-size: 11px; color: #374151; }
+    .func-icon { width: 42px; height: 42px; border-radius: 12px; background: #581c87; color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-weight: 700; font-size: 16px; }
+    .menu-row { background: #fff; margin: 8px 12px; padding: 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; cursor: pointer; }
+
+    /* Bottom Nav & Modals */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0 10px; z-index: 50; }
+    .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
+    .nav-item.active { color: var(--dark); font-weight: 700; }
+    .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+    .wa-float { position: fixed; bottom: 84px; right: max(14px, calc(50% - 200px)); width: 48px; height: 48px; border-radius: 50%; background: #22c55e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; text-decoration: none; box-shadow: 0 4px 12px rgba(34,197,94,0.4); z-index: 40; font-size: 13px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: flex-end; justify-content: center; z-index: 100; }
+    .modal { width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+    .pill-OPEN { background: #dbeafe; color: #1d4ed8; }
+    .pill-LOCKED { background: #fef3c7; color: #b45309; }
+    .pill-SUBMITTED { background: #ede9fe; color: #6d28d9; }
+    .pill-COMPLETED { background: #dcfce7; color: #15803d; }
+    .pill-ABNORMAL { background: #fee2e2; color: #b91c1c; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth-box">
+    <div class="auth-logo">KP</div>
+    <h1 id="brandTitle">KoraPay</h1>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:18px;">P2P Order Matching & Commission Wallet</p>
+    <div class="card" style="margin:0;">
+      <input id="authPhone" class="input" placeholder="Mobile Number (Demo: 9900004907)" value="9900004907" />
+      <input id="authPass" type="password" class="input" placeholder="Password (Demo: 123456)" value="123456" />
+      <input id="authRef" class="input hidden" placeholder="Referral Code (Optional)" />
+      <button class="btn-dark" style="margin-top:8px;" onclick="submitAuth()" id="authBtn">Login</button>
+      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--accent);cursor:pointer;" onclick="toggleAuthMode()" id="authToggle">Naya account banana hai? Register karein</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="mainView" class="hidden">
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home">
+      <div class="notice-banner">
+        <h2>Important Notice</h2>
+        <p>You shall bear all losses arising from non-compliant operations.<br>• No points rewarded for Pay Out<br>• Failed withdrawal for Pay In</p>
+        <div class="notice-icon">!</div>
+        <button class="notice-btn" onclick="switchTab('deposit')">Go to Check</button>
+      </div>
+      <div class="ticker">📢 Check your wallet & live order quota, or contact our 24/7 customer service!</div>
+
+      <div class="card">
+        <div class="ratio-grid">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">USDT Ratio</div>
+            <div style="font-size:17px;font-weight:800;margin:4px 0;">1 USDT ≈ <span id="hUsdtRate">110</span> INR</div>
+            <div style="font-size:12px;color:var(--muted);">Bonus ratio : 0</div>
+          </div>
+          <div class="ratio-right">
+            <div style="font-size:12px;color:var(--muted);">INR Bonus Ratio</div>
+            <div style="font-size:24px;font-weight:800;margin-top:4px;"><span id="hBonusRatio">4</span>%</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:2px 14px;font-size:13px;color:#374151;" id="upiStatusText">You have bound UPI successfully</div>
+      <div style="padding:8px 12px;">
+        <button class="btn-dark" onclick="openBindModal()">Bind UPI Now</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;color:#dc2626;font-weight:600;margin-bottom:6px;cursor:pointer;" onclick="openHowToModal()">▶ How to Use <span class="brand-name">KoraPay</span></div>
+        <div class="stats-grid">
+          <div class="stat-tile"><div class="lbl">Balance</div><div class="val" id="hBalance">0.00</div></div>
+          <div class="stat-tile"><div class="lbl">Today Withdrawal</div><div class="val" id="hTodayWith">0</div></div>
+          <div class="stat-tile"><div class="lbl">Today Deposit</div><div class="val" id="hTodayDep">0</div></div>
+          <div class="stat-tile"><div class="lbl">Team Commission</div><div class="val" id="hTeamComm">0</div></div>
+          <div class="stat-tile"><div class="lbl">Today Earnings</div><div class="val" id="hTodayEarn">0</div></div>
+          <div class="stat-tile"><div class="lbl">Today Bonus</div><div class="val" id="hTodayBonus">0</div></div>
+        </div>
+        <div class="quota-row">
+          <span style="font-size:14px;font-weight:600;">Performance Quota</span>
+          <span class="quota-pill" id="hQuota">0/300.00</span>
+        </div>
+      </div>
+
+      <div class="task-card" onclick="openBindModal()">
+        <span class="hot-tag">HOT</span>
+        <div style="width:42px;height:42px;border-radius:10px;background:#6d28d9;color:#fff;margin:8px auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">पे</div>
+        <div style="font-size:12px;font-weight:700;">Bind UPI Task<br>(<span id="hTaskReward">20</span> INR)</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEPOSIT / MARKET -->
+    <section id="tab-deposit" class="hidden">
+      <div class="top-tabs">
+        <div class="top-tab active" id="chBank" onclick="setChannel('BANK')">BANK</div>
+        <div class="top-tab" id="chUsdt" onclick="setChannel('USDT')">USDT</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:700;">🏦 Balance</span>
+          <span style="font-size:18px;font-weight:800;" id="dBalance">₹0.00</span>
+        </div>
+        <div class="mini-stats">
+          <div><div style="font-weight:800;" id="dTotalDep">0</div><div style="font-size:11px;color:var(--muted);">Total Deposit</div></div>
+          <div><div style="font-weight:800;" id="dTodayDep">0</div><div style="font-size:11px;color:var(--muted);">Today Deposit</div></div>
+          <div><div style="font-weight:800;" id="dPending">0</div><div style="font-size:11px;color:var(--muted);">Pending</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:#dc2626;font-weight:600;cursor:pointer;" onclick="openHowToModal()">▶ How Buy Quota?</div>
+      </div>
+
+      <div class="filter-row">
+        <input id="fMin" type="number" placeholder="Min" oninput="loadMarket()" />
+        <input id="fMax" type="number" placeholder="Max" oninput="loadMarket()" />
+        <button class="sort-btn" onclick="toggleSort()" id="sortBtn">Amount ↑</button>
+      </div>
+
+      <div id="slabList"></div>
+    </section>
+
+    <!-- TAB 3: TOOLS -->
+    <section id="tab-tools" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>My Payment Methods</h3>
+          <button class="btn-dark btn-sm" onclick="openBindModal()">+ Add</button>
+        </div>
+        <div id="upiList" style="font-size:13px;color:var(--muted);">No UPI bound yet.</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">My Claimed Orders</h3>
+        <div id="myOrdersList" style="font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEAMS -->
+    <section id="tab-teams" class="hidden">
+      <div class="card">
+        <h3>Invite & Earn Team Commission</h3>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0;">Apna referral code share karein. Sublines ke har order par automatic commission milega.</p>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="myRefCode" class="input" style="margin:0;font-weight:700;" readonly />
+          <button class="btn-dark btn-sm" onclick="copyText(document.getElementById('myRefCode').value)">Copy</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Sublines</h3>
+        <div id="sublinesList" style="font-size:13px;color:var(--muted);">Loading...</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Team Commission Log</h3>
+        <div id="teamCommList" style="font-size:13px;color:var(--muted);">Loading...</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ASSETS -->
+    <section id="tab-assets" class="hidden">
+      <div class="assets-header">
+        <div>
+          <div style="font-weight:800;font-size:16px;" id="aPhone">99****4907</div>
+          <div style="font-size:12px;color:var(--muted);cursor:pointer;" onclick="copyText(document.getElementById('aUid').innerText)">ID: <span id="aUid">000000</span> 📋</div>
+        </div>
+        <button class="btn-dark btn-sm" onclick="logout()">Logout</button>
+      </div>
+
+      <div style="margin:8px 12px;">
+        <div class="bal-dark">
+          <div>
+            <div style="font-size:11px;color:#d1d5db;">BALANCE</div>
+            <div style="font-size:24px;font-weight:800;margin-top:2px;" id="aBalance">₹0.00</div>
+          </div>
+          <button style="background:#fff;color:#000;border:none;padding:7px 20px;border-radius:18px;font-weight:700;cursor:pointer;" onclick="switchTab('deposit')">Add</button>
+        </div>
+        <div class="bal-body">
+          <div class="stats-grid" style="margin-top:0;">
+            <div class="stat-tile"><div class="lbl">Total Earnings</div><div class="val" id="aTotalEarn">₹0</div></div>
+            <div class="stat-tile"><div class="lbl">Total Bonus</div><div class="val" id="aTotalBonus">₹0</div></div>
+            <div class="stat-tile">
+              <div class="lbl">Total Deposit</div><div class="val" id="aTotalDep">₹0</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;">Pending: <b id="aPending">0</b> | Locking: <b id="aLocking">0</b></div>
+            </div>
+            <div class="stat-tile">
+              <div class="lbl">Total Withdrawal</div><div class="val" id="aTotalWith">₹0</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;">Pending: <b id="aWithPend">0</b> | Abnormal: <b id="aAbnormal">0</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;border-left:3px solid var(--dark);padding-left:8px;">Common Functions</div>
+        <div class="func-grid">
+          <div class="func-item" onclick="openHistory('BONUS')"><div class="func-icon">🎁</div>Bonus</div>
+          <div class="func-item" onclick="switchTab('tools')"><div class="func-icon">⚠</div>Abnormal</div>
+          <div class="func-item" onclick="switchTab('deposit')"><div class="func-icon">₹</div>Deposit</div>
+          <div class="func-item" onclick="openWithdrawModal()"><div class="func-icon">💳</div>Withdraw</div>
+          <div class="func-item" onclick="openHistory('ALL')"><div class="func-icon">📄</div>Bill History</div>
+        </div>
+      </div>
+
+      <div class="menu-row" onclick="switchTab('teams')"><span>Sublines (<span id="aSubCount">0</span>)</span><span>›</span></div>
+      <div class="menu-row" onclick="window.open(state.settings.support_telegram || '#', '_blank')"><span>Telegram</span><span>›</span></div>
+      <div class="menu-row" onclick="toggleLang()"><span>Language</span><span id="langLabel">English ›</span></div>
+      <div class="menu-row" onclick="openPasswordModal('login')"><span>Password</span><span>›</span></div>
+      <div class="menu-row" onclick="openPasswordModal('secondary')"><span>Secondary Password</span><span>›</span></div>
+    </section>
+
+    <a id="waFloat" class="wa-float" target="_blank">WA</a>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+      <div class="nav-item" id="nav-deposit" onclick="switchTab('deposit')"><span class="nav-icon">🛒</span>Deposit</div>
+      <div class="nav-item" id="nav-tools" onclick="switchTab('tools')"><span class="nav-icon">🧰</span>Tools</div>
+      <div class="nav-item" id="nav-teams" onclick="switchTab('teams')"><span class="nav-icon">👥</span>Teams</div>
+      <div class="nav-item" id="nav-assets" onclick="switchTab('assets')"><span class="nav-icon">👤</span>Assets</div>
+    </nav>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg hidden" onclick="if(event.target.id==='modalBg') closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  let token = localStorage.getItem('kp_token') || '';
+  let isRegister = false;
+  let currentChannel = 'BANK';
+  let sortDir = 'asc';
+  let lang = 'English';
+  let state = { user: {}, today: {}, settings: {}, payment_methods: [], my_orders: [] };
+  let timerInterval = null;
+
+  async function api(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      ...opts
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  function toggleAuthMode() {
+    isRegister = !isRegister;
+    document.getElementById('authRef').classList.toggle('hidden', !isRegister);
+    document.getElementById('authBtn').innerText = isRegister ? 'Register' : 'Login';
+    document.getElementById('authToggle').innerText = isRegister ? 'Account hai? Login karein' : 'Naya account banana hai? Register karein';
+  }
+
+  async function submitAuth() {
+    try {
+      const body = {
+        phone: document.getElementById('authPhone').value,
+        password: document.getElementById('authPass').value,
+        referral_code: document.getElementById('authRef').value
+      };
+      const data = await api(isRegister ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+      token = data.token;
+      localStorage.setItem('kp_token', token);
+      initApp();
+    } catch (e) { alert(e.message); }
+  }
+
+  function logout() {
+    localStorage.removeItem('kp_token');
+    token = '';
+    location.reload();
+  }
+
+  function maskPhone(p) { return p ? p.slice(0,2) + '****' + p.slice(-4) : ''; }
+  function copyText(t) { navigator.clipboard.writeText(t); alert('Copied: ' + t); }
+  function toggleLang() {
+    lang = lang === 'English' ? 'Hindi' : 'English';
+    document.getElementById('langLabel').innerText = lang + ' ›';
+  }
+  function toggleSort() {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    document.getElementById('sortBtn').innerText = sortDir === 'asc' ? 'Amount ↑' : 'Amount ↓';
+    loadMarket();
+  }
+
+  function switchTab(tab) {
+    ['home','deposit','tools','teams','assets'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+    if (tab === 'deposit' || tab === 'tools') loadMarket();
+    if (tab === 'teams') loadTeams();
+  }
+
+  async function loadDashboard() {
+    const data = await api('/api/dashboard');
+    state = { ...state, ...data };
+    const u = data.user, td = data.today, s = data.settings;
+
+    if (s.app_name) {
+      document.title = s.app_name;
+      document.getElementById('brandTitle').innerText = s.app_name;
+      document.querySelectorAll('.brand-name').forEach(el => el.innerText = s.app_name);
+    }
+
+    document.getElementById('hUsdtRate').innerText = s.usdt_rate;
+    document.getElementById('hBonusRatio').innerText = s.inr_bonus_ratio;
+    document.getElementById('hTaskReward').innerText = s.bind_upi_reward;
+    document.getElementById('waFloat').href = s.support_whatsapp || '#';
+    document.getElementById('upiStatusText').innerText = data.payment_methods.length > 0 ? 'You have bound UPI successfully' : 'Bind your UPI to unlock ₹' + s.bind_upi_reward + ' reward';
+
+    document.getElementById('hBalance').innerText = Number(u.balance).toFixed(2);
+    document.getElementById('hTodayWith').innerText = td.today_withdrawal;
+    document.getElementById('hTodayDep').innerText = td.today_deposit;
+    document.getElementById('hTeamComm').innerText = td.team_commission;
+    document.getElementById('hTodayEarn').innerText = td.today_earnings;
+    document.getElementById('hTodayBonus').innerText = td.today_bonus;
+    document.getElementById('hQuota').innerText = `${u.performance_quota}/${Number(u.performance_target).toFixed(2)}`;
+
+    document.getElementById('dBalance').innerText = '₹' + Number(u.balance).toFixed(2);
+    document.getElementById('dTotalDep').innerText = u.total_deposit;
+    document.getElementById('dTodayDep').innerText = td.today_deposit;
+    document.getElementById('dPending').innerText = u.pending_balance;
+
+    document.getElementById('aPhone').innerText = maskPhone(u.phone);
+    document.getElementById('aUid').innerText = u.uid;
+    document.getElementById('aBalance').innerText = '₹' + Number(u.balance).toFixed(2);
+    document.getElementById('aTotalEarn').innerText = '₹' + Number(u.total_earnings).toFixed(2);
+    document.getElementById('aTotalBonus').innerText = '₹' + u.total_bonus;
+    document.getElementById('aTotalDep').innerText = '₹' + u.total_deposit;
+    document.getElementById('aTotalWith').innerText = '₹' + u.total_withdrawal;
+    document.getElementById('aPending').innerText = u.pending_balance;
+    document.getElementById('aLocking').innerText = u.locking_balance;
+    document.getElementById('aWithPend').innerText = u.pending_withdrawal || 0;
+    document.getElementById('aAbnormal').innerText = data.abnormal_count;
+    document.getElementById('aSubCount').innerText = data.sublines_count;
+    document.getElementById('myRefCode').value = u.referral_code;
+
+    document.getElementById('upiList').innerHTML = data.payment_methods.length
+      ? data.payment_methods.map(m => `<div style="padding:8px 0;border-bottom:1px solid #eee;"><b>${m.type}</b>: ${m.upi_id || m.account_no} (${m.account_name || 'Verified'})</div>`).join('')
+      : 'No UPI bound yet.';
+  }
+
+  function setChannel(ch) {
+    currentChannel = ch;
+    document.getElementById('chBank').classList.toggle('active', ch === 'BANK');
+    document.getElementById('chUsdt').classList.toggle('active', ch === 'USDT');
+    loadMarket();
+  }
+
+  async function loadMarket() {
+    const min = document.getElementById('fMin').value;
+    const max = document.getElementById('fMax').value;
+    const data = await api(`/api/orders/market?channel=${currentChannel}&min=${min}&max=${max}&sort=${sortDir}`);
+    state.my_orders = data.my_orders;
+
+    document.getElementById('slabList').innerHTML = data.slabs.length ? data.slabs.map(s => {
+      const inc = ((s.sample_amount * s.commission_pct) / 100).toFixed(2);
+      const act = s.activity_bonus > 0 ? `+${Number(s.activity_bonus).toFixed(2)}(Activity)` : '';
+      return `
+        <div class="slab-card">
+          <div class="slab-top">
+            <div><span class="slab-title">${s.slab} INR</span><span class="badge-bank">${currentChannel}</span></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:18px;font-weight:800;">${s.available_count}</span>
+              <button class="btn-dark btn-sm" onclick="claimOrder('${s.slab}')">🛒 BUY</button>
+            </div>
+          </div>
+          <div class="slab-bottom">
+            <div><div style="color:var(--muted);font-size:12px;">Income:</div><b>₹${inc}(${s.commission_pct}%)${act}</b></div>
+            <div style="text-align:right;"><div style="color:var(--muted);font-size:12px;">Quota</div><b>+${Number(s.sample_quota).toFixed(2)}</b></div>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="card" style="text-align:center;color:var(--muted);">Abhi koi open order available nahi hai.</div>';
+
+    document.getElementById('myOrdersList').innerHTML = data.my_orders.length ? data.my_orders.map(o => `
+      <div style="padding:10px 0;border-bottom:1px solid #eee;">
+        <div style="display:flex;justify-content:space-between;">
+          <b>${o.order_code} (₹${o.amount})</b>
+          <span class="pill pill-${o.status}">${o.status}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Receiver: ${o.receiver_upi} ${o.utr ? '| UTR: ' + o.utr : ''}</div>
+        ${o.abnormal_reason ? `<div style="font-size:12px;color:#b91c1c;">Reason: ${o.abnormal_reason}</div>` : ''}
+        ${o.status === 'LOCKED' ? `<button class="btn-dark btn-sm" style="margin-top:6px;" onclick='openOrderPayModal(${JSON.stringify(o)})'>Pay & Submit UTR</button>` : ''}
+      </div>
+    `).join('') : '<div style="color:var(--muted);">No orders claimed yet.</div>';
+  }
+
+  async function claimOrder(slab) {
+    try {
+      const data = await api('/api/orders/claim', { method: 'POST', body: JSON.stringify({ slab, channel: currentChannel }) });
+      await loadDashboard();
+      await loadMarket();
+      openOrderPayModal(data.order);
+    } catch (e) { alert(e.message); }
+  }
+
+  function openModal(html) {
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('modalBg').classList.remove('hidden');
+  }
+  function closeModal() {
+    clearInterval(timerInterval);
+    document.getElementById('modalBg').classList.add('hidden');
+  }
+
+  function openHowToModal() {
+    openModal(`
+      <h3>How to Use</h3>
+      <ol style="padding-left:18px;margin-top:10px;font-size:13px;line-height:1.7;color:#374151;">
+        <li>Sabse pehle Home tab se apna <b>UPI / Bank</b> bind karein aur task bonus claim karein.</li>
+        <li><b>Deposit</b> tab me jakar BANK ya USDT slab choose karein aur <b>BUY</b> button dabayein.</li>
+        <li>Receiver UPI par payment complete karein aur 15 minute ke andar 12-digit <b>UTR</b> submit karein.</li>
+        <li>Verify hote hi principal + commission + bonus aapke wallet me add ho jayega.</li>
+      </ol>
+      <button class="btn-dark" style="margin-top:14px;" onclick="closeModal()">Got It</button>
+    `);
+  }
+
+  function openOrderPayModal(o) {
+    openModal(`
+      <h3>Complete Payment (${o.order_code})</h3>
+      <p style="font-size:12px;color:#b45309;margin:6px 0;" id="countdownText">Time left: calculating...</p>
+      <div style="background:#f3f4f6;padding:12px;border-radius:10px;margin:10px 0;font-size:13px;">
+        <div>Amount to Pay: <b style="font-size:18px;">₹${o.amount}</b></div>
+        <div style="margin-top:6px;">Pay To (${o.channel}): <b>${o.receiver_upi}</b>
+          <button style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #ccc;cursor:pointer;" onclick="copyText('${o.receiver_upi}')">Copy</button>
+        </div>
+        <div style="margin-top:4px;">Name: ${o.receiver_name}</div>
+        <div style="margin-top:4px;color:#15803d;">Expected Quota Credit: <b>₹${o.quota_credit}</b></div>
+      </div>
+      <input id="utrInput" class="input" placeholder="Enter 12-digit UTR / Transaction Hash" />
+      <button class="btn-dark" onclick="submitUtr(${o.id})">Submit UTR</button>
+    `);
+    timerInterval = setInterval(() => {
+      const rem = Math.max(0, Math.floor((o.locked_until - Date.now()) / 1000));
+      const el = document.getElementById('countdownText');
+      if (el) el.innerText = `Time left: ${Math.floor(rem/60)}m ${rem%60}s`;
+    }, 1000);
+  }
+
+  async function submitUtr(orderId) {
+    try {
+      const utr = document.getElementById('utrInput').value;
+      const res = await api('/api/orders/submit-utr', { method: 'POST', body: JSON.stringify({ order_id: orderId, utr }) });
+      alert(res.message);
+      closeModal();
+      loadDashboard();
+      loadMarket();
+    } catch (e) { alert(e.message); }
+  }
+
+  function openBindModal() {
+    openModal(`
+      <h3>Bind UPI / Bank</h3>
+      <input id="bUpi" class="input" placeholder="UPI ID (e.g. name@ybl)" />
+      <input id="bName" class="input" placeholder="Account Holder Name" />
+      <input id="bAcc" class="input" placeholder="Bank Account No (Optional)" />
+      <input id="bIfsc" class="input" placeholder="IFSC Code (Optional)" />
+      <button class="btn-dark" onclick="bindUpi()">Save & Claim Task Bonus</button>
+    `);
+  }
+
+  async function bindUpi() {
+    try {
+      const res = await api('/api/upi/bind', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: document.getElementById('bUpi').value ? 'UPI' : 'BANK',
+          upi_id: document.getElementById('bUpi').value,
+          account_name: document.getElementById('bName').value,
+          account_no: document.getElementById('bAcc').value,
+          ifsc: document.getElementById('bIfsc').value
+        })
+      });
+      alert(res.message + (res.bonus_awarded ? ` (+₹${res.bonus_awarded} Bonus credited!)` : ''));
+      closeModal();
+      loadDashboard();
+    } catch (e) { alert(e.message); }
+  }
+
+  function openWithdrawModal() {
+    const upi = state.payment_methods[0]?.upi_id || '';
+    openModal(`
+      <h3>Withdraw Balance (Available: ₹${Number(state.user.balance).toFixed(2)})</h3>
+      <input id="wAmt" type="number" class="input" placeholder="Amount (Min ₹100)" />
+      <input id="wUpi" class="input" placeholder="Receiving UPI ID" value="${upi}" />
+      <input id="wPin" type="password" class="input" placeholder="Secondary Password (Demo: 1234)" />
+      <button class="btn-dark" onclick="submitWithdraw()">Confirm Withdrawal</button>
+    `);
+  }
+
+  async function submitWithdraw() {
+    try {
+      const res = await api('/api/wallet/withdraw', {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: document.getElementById('wAmt').value,
+          upi_id: document.getElementById('wUpi').value,
+          secondary_pin: document.getElementById('wPin').value
+        })
+      });
+      alert(res.message);
+      closeModal();
+      loadDashboard();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function openHistory(filterType) {
+    const data = await api('/api/wallet/history');
+    const rows = filterType === 'ALL' ? data.transactions : data.transactions.filter(t => t.type === filterType);
+    openModal(`
+      <h3>${filterType === 'ALL' ? 'Bill History' : 'Bonus History'}</h3>
+      <div style="margin-top:10px;">
+        ${rows.length ? rows.map(r => `
+          <div style="padding:8px 0;border-bottom:1px solid #eee;font-size:13px;display:flex;justify-content:space-between;">
+            <div><b>${r.type}</b> <span style="font-size:11px;color:#6b7280;">(${r.status})</span><div style="font-size:11px;color:var(--muted);">${r.note}</div></div>
+            <b>${r.type === 'WITHDRAWAL' ? '-' : '+'}₹${r.amount}</b>
+          </div>
+        `).join('') : '<p style="color:var(--muted);">No records found.</p>'}
+      </div>
+    `);
+  }
+
+  function openPasswordModal(type) {
+    openModal(`
+      <h3>Change ${type === 'secondary' ? 'Secondary' : 'Login'} Password</h3>
+      <input id="pOld" type="password" class="input" placeholder="Current Password (blank if setting 1st time)" />
+      <input id="pNew" type="password" class="input" placeholder="New Password" />
+      <button class="btn-dark" onclick="changePass('${type}')">Update</button>
+    `);
+  }
+
+  async function changePass(type) {
+    try {
+      const res = await api('/api/auth/password', {
+        method: 'POST',
+        body: JSON.stringify({ type, oldValue: document.getElementById('pOld').value, newValue: document.getElementById('pNew').value })
+      });
+      alert(res.message);
+      closeModal();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function loadTeams() {
+    const data = await api('/api/teams');
+    document.getElementById('sublinesList').innerHTML = data.sublines.length
+      ? data.sublines.map(s => `<div style="padding:6px 0;border-bottom:1px solid #eee;">ID: <b>${s.uid}</b> (${maskPhone(s.phone)}) — Deposit: ₹${s.total_deposit}</div>`).join('')
+      : 'Abhi koi subline join nahi hui hai.';
+    document.getElementById('teamCommList').innerHTML = data.commissions.length
+      ? data.commissions.map(c => `<div style="padding:6px 0;border-bottom:1px solid #eee;">+₹${c.amount} — ${c.note}</div>`).join('')
+      : 'No team commission yet.';
+  }
+
+  async function initApp() {
+    if (!token) return;
+    try {
+      await loadDashboard();
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('mainView').classList.remove('hidden');
+    } catch {
+      logout();
+    }
+  }
+  initApp();
+</script>
+</body>
+</html>

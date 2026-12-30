@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoraPay Admin Panel</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; padding: 18px; color: #111827; }
+    .wrap { max-width: 1150px; margin: 0 auto; }
+    .card { background: #fff; padding: 18px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { font-size: 12px; color: #4b5563; display: block; margin-bottom: 4px; }
+    input, select { padding: 9px; border: 1px solid #d1d5db; border-radius: 8px; width: 100%; box-sizing: border-box; }
+    button { background: #111827; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-blue { background: #2563eb; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { background: #e5e7eb; color: #111827; }
+    .tab-btn.active { background: #111827; color: #fff; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h2 style="margin:0;">KoraPay Admin Control Center</h2>
+    <a href="/" target="_blank" style="font-size:13px;color:#2563eb;font-weight:600;">Open User App ↗</a>
+  </div>
+
+  <div id="loginBox" class="card" style="max-width:360px;">
+    <h3>Admin Login</h3>
+    <input id="aPhone" value="9999999999" placeholder="Admin Phone" style="margin-bottom:8px;" />
+    <input id="aPass" type="password" value="admin123" placeholder="Password" style="margin-bottom:10px;" />
+    <button onclick="adminLogin()">Login</button>
+  </div>
+
+  <div id="panel" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showSection('secOrders', this)">Orders & Pool</button>
+      <button class="tab-btn" onclick="showSection('secWithdrawals', this)">Withdrawals</button>
+      <button class="tab-btn" onclick="showSection('secUsers', this)">Users</button>
+      <button class="tab-btn" onclick="showSection('secSettings', this)">App & Gateway Settings</button>
+      <button class="btn-blue" onclick="loadAdmin()">↻ Refresh</button>
+    </div>
+
+    <!-- ORDERS SECTION -->
+    <div id="secOrders">
+      <div class="card">
+        <h3>Push New Orders to Matching Pool</h3>
+        <div class="grid">
+          <div><label>Channel</label><select id="oChannel"><option value="BANK">BANK</option><option value="USDT">USDT</option></select></div>
+          <div><label>Amount (INR)</label><input id="oAmt" type="number" value="500" /></div>
+          <div><label>Receiver UPI / TRC20</label><input id="oUpi" value="merchant99@ybl" /></div>
+          <div><label>Receiver Name</label><input id="oName" value="Kora Merchant" /></div>
+          <div><label>Order Count</label><input id="oCount" type="number" value="5" /></div>
+        </div>
+        <button style="margin-top:12px;" onclick="createOrders()">Push Orders to Pool</button>
+      </div>
+
+      <div class="card">
+        <h3>Live Orders & UTR Queue</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Code</th><th>Channel</th><th>Amount</th><th>User</th><th>UTR</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS SECTION -->
+    <div id="secWithdrawals" style="display:none;">
+      <div class="card">
+        <h3>Withdrawal Requests</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Details</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="withdrawalsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div id="secUsers" style="display:none;">
+      <div class="card">
+        <h3>Registered Users</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>UID</th><th>Phone</th><th>Role</th><th>Balance</th><th>Deposit</th><th>Withdrawal</th><th>Action</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS & GATEWAY SECTION -->
+    <div id="secSettings" style="display:none;">
+      <div class="card">
+        <h3>App Branding, Live Rates & Gateway Secret</h3>
+        <div class="grid">
+          <div><label>App Name</label><input id="sAppName" /></div>
+          <div><label>USDT Rate (INR)</label><input id="sUsdt" /></div>
+          <div><label>INR Bonus Ratio (%)</label><input id="sBonus" /></div>
+          <div><label>Team Comm (%)</label><input id="sTeam" /></div>
+          <div><label>Bind UPI Task (₹)</label><input id="sTask" /></div>
+          <div><label>WhatsApp Support URL</label><input id="sWa" /></div>
+          <div><label>Telegram Support URL</label><input id="sTg" /></div>
+          <div><label>Gateway Secret Key</label><input id="sGwSecret" /></div>
+        </div>
+        <button style="margin-top:12px;" onclick="saveSettings()">Save Settings</button>
+      </div>
+
+      <div class="card">
+        <h3>Gateway Webhook Endpoints (For External Automation)</h3>
+        <p style="font-size:13px;color:#4b5563;line-height:1.7;">
+          • <b>Push Merchant Order:</b> <code>POST /api/gateway/merchant-order</code><br/>
+          • <b>Auto-UTR SMS Callback:</b> <code>POST /api/gateway/sms-callback</code><br/>
+          • <b>USDT TRC20 Webhook:</b> <code>POST /api/gateway/usdt-webhook</code><br/>
+          Header: <code>x-gateway-key: [Gateway Secret Key]</code> ya HMAC-SHA256 <code>x-signature</code>.
+        </p>
+        <button class="btn-blue" onclick="testGatewayPush()">Test Merchant Gateway Push (₹300 Order)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let adminToken = '';
+  let currentSettings = {};
+
+  function showSection(id, btn) {
+    ['secOrders','secWithdrawals','secUsers','secSettings'].forEach(s => {
+      document.getElementById(s).style.display = s === id ? 'block' : 'none';
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function aApi(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: 'Bearer ' + adminToken } : {}) },
+      ...opts
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Error');
+    return d;
+  }
+
+  async function adminLogin() {
+    try {
+      const d = await aApi('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ phone: document.getElementById('aPhone').value, password: document.getElementById('aPass').value })
+      });
+      if (d.role !== 'admin') return alert('Admin account nahi hai');
+      adminToken = d.token;
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      loadAdmin();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function loadAdmin() {
+    const d = await aApi('/api/admin/overview');
+    currentSettings = d.settings;
+
+    document.getElementById('sAppName').value = d.settings.app_name || 'KoraPay';
+    document.getElementById('sUsdt').value = d.settings.usdt_rate;
+    document.getElementById('sBonus').value = d.settings.inr_bonus_ratio;
+    document.getElementById('sTeam').value = d.settings.team_commission_pct;
+    document.getElementById('sTask').value = d.settings.bind_upi_reward;
+    document.getElementById('sWa').value = d.settings.support_whatsapp || '';
+    document.getElementById('sTg').value = d.settings.support_telegram || '';
+    document.getElementById('sGwSecret').value = d.settings.gateway_secret || '';
+
+    document.getElementById('ordersTable').innerHTML = d.orders.map(o => `
+      <tr>
+        <td><b>${o.order_code}</b></td>
+        <td>${o.channel}</td>
+        <td>₹${o.amount}</td>
+        <td>${o.user_uid || '-'}</td>
+        <td>${o.utr || '-'}</td>
+        <td><b>${o.status}</b></td>
+        <td>
+          ${['SUBMITTED','ABNORMAL'].includes(o.status) ? `
+            <button class="btn-green" onclick="approve(${o.id})">Approve</button>
+            <button class="btn-red" onclick="markAbnormal(${o.id})">Abnormal</button>
+          ` : '-'}
+        </td>
+      </tr>
+    `).join('');
+
+    document.getElementById('withdrawalsTable').innerHTML = d.withdrawals.length ? d.withdrawals.map(w => `
+      <tr>
+        <td>#${w.id}</td>
+        <td>${w.user_uid} (${w.user_phone})</td>
+        <td><b>₹${w.amount}</b></td>
+        <td>${w.note}</td>
+        <td><b>${w.status}</b></td>
+        <td>
+          ${w.status === 'PENDING' ? `
+            <button class="btn-green" onclick="handleWithdrawal(${w.id}, 'approve')">Approve</button>
+            <button class="btn-red" onclick="handleWithdrawal(${w.id}, 'reject')">Reject & Refund</button>
+          ` : '-'}
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="6">No withdrawal requests yet.</td></tr>';
+
+    document.getElementById('usersTable').innerHTML = d.users.map(u => `
+      <tr>
+        <td><b>${u.uid}</b></td>
+        <td>${u.phone}</td>
+        <td>${u.role}</td>
+        <td><b>₹${Number(u.balance).toFixed(2)}</b></td>
+        <td>₹${u.total_deposit}</td>
+        <td>₹${u.total_withdrawal}</td>
+        <td><button class="btn-blue" onclick="adjustBalance(${u.id})">+/- Balance</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function saveSettings() {
+    await aApi('/api/admin/settings', {
+      method: 'POST',
+      body: JSON.stringify({
+        app_name: document.getElementById('sAppName').value,
+        usdt_rate: document.getElementById('sUsdt').value,
+        inr_bonus_ratio: document.getElementById('sBonus').value,
+        team_commission_pct: document.getElementById('sTeam').value,
+        bind_upi_reward: document.getElementById('sTask').value,
+        support_whatsapp: document.getElementById('sWa').value,
+        support_telegram: document.getElementById('sTg').value,
+        gateway_secret: document.getElementById('sGwSecret').value
+      })
+    });
+    alert('Settings saved!');
+  }
+
+  async function createOrders() {
+    try {
+      const d = await aApi('/api/admin/orders/create', {
+        method: 'POST',
+        body: JSON.stringify({
+          channel: document.getElementById('oChannel').value,
+          amount: document.getElementById('oAmt').value,
+          receiver_upi: document.getElementById('oUpi').value,
+          receiver_name: document.getElementById('oName').value,
+          count: document.getElementById('oCount').value
+        })
+      });
+      alert(d.message);
+      loadAdmin();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function approve(id) {
+    try { await aApi(`/api/admin/orders/${id}/approve`, { method: 'POST' }); loadAdmin(); }
+    catch (e) { alert(e.message); }
+  }
+
+  async function markAbnormal(id) {
+    const reason = prompt('Abnormal reason:', 'UTR not found in bank statement');
+    if (!reason) return;
+    await aApi(`/api/admin/orders/${id}/abnormal`, { method: 'POST', body: JSON.stringify({ reason }) });
+    loadAdmin();
+  }
+
+  async function handleWithdrawal(id, action) {
+    try { await aApi(`/api/admin/withdrawals/${id}/${action}`, { method: 'POST' }); loadAdmin(); }
+    catch (e) { alert(e.message); }
+  }
+
+  async function adjustBalance(userId) {
+    const delta = prompt('Add/Subtract amount (e.g. 500 ya -200):', '500');
+    if (!delta) return;
+    try {
+      await aApi(`/api/admin/users/${userId}/balance`, { method: 'POST', body: JSON.stringify({ delta, note: 'Admin manual adjustment' }) });
+      loadAdmin();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function testGatewayPush() {
+    const res = await fetch('/api/gateway/merchant-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-gateway-key': currentSettings.gateway_secret || 'KORA_GATEWAY_SECRET_2026'
+      },
+      body: JSON.stringify({
+        merchant_ref: 'TEST_' + Date.now(),
+        amount: 300,
+        receiver_upi: 'gatewaytest@ybl',
+        receiver_name: 'Gateway Merchant',
+        channel: 'BANK'
+      })
+    });
+    const d = await res.json();
+    alert('Gateway Response: ' + JSON.stringify(d));
+    loadAdmin();
+  }
+</script>
+</body>
+</html>
