@@ -1,0 +1,45 @@
+====================================================
+KORAPAY APP - HOSTING & LOGIN GUIDE
+====================================================
+
+DEFAULT LOGINS:
+1. User App URL:   /
+   Demo Phone:     9900004907
+   Demo Password:  123456
+   Secondary PIN:  1234
+
+2. Admin Panel:    /admin.html
+   Admin Phone:    9999999999
+   Admin Password: admin123
+
+----------------------------------------------------
+OPTION 1: FREE CLOUD HOSTING (RENDER.COM - SABSE AASAAN)
+----------------------------------------------------
+1. GitHub.com par free account banayein aur ek naya repository (e.g. korapay-app) create karein.
+2. Is ZIP ko unzip karke saari files us GitHub repo me upload kar dein.
+3. Render.com par login karein -> "New +" -> "Web Service" par click karein.
+4. Apna GitHub repo select karein:
+   - Runtime: Node
+   - Build Command: npm install
+   - Start Command: npm start
+   - Plan: Free
+5. "Create Web Service" dabayein. 2 minute me live HTTPS link mil jayega!
+
+----------------------------------------------------
+OPTION 2: PRODUCTION VPS HOSTING (PERMANENT DATA KE LIYE)
+----------------------------------------------------
+Note: Render Free plan par server restart hone par JSON database reset ho sakta hai.
+Permanent 24/7 app ke liye Hostinger / DigitalOcean Ubuntu VPS use karein:
+1. VPS par unzip karein aur folder me jayein:
+   cd korapay-app
+   npm install
+   npm install -g pm2
+   pm2 start server.js --name korapay
+   pm2 save
+2. Domain ko VPS IP par point karein aur Nginx reverse proxy + Certbot SSL laga dein.
+
+----------------------------------------------------
+OPTION 3: ANDROID APK BANANA (BINA CODING)
+----------------------------------------------------
+Jab aapka live URL ready ho jaye (e.g. https://korapay-app.onrender.com):
+- WebIntoApp.com ya Android Studio WebView me wo URL daal kar 2 minute me .apk export kar lein.
