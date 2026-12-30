@@ -1,6 +1,6 @@
 {
   "name": "korapay-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "KoraPay P2P Order Matching & Commission Wallet App",
   "main": "server.js",
   "engines": {

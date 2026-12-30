@@ -12,15 +12,37 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const JWT_SECRET = process.env.JWT_SECRET || 'korapay_jwt_super_secret_2026';
-const ORDER_LOCK_MS = 15 * 60 * 1000; // 15 minutes
+const ORDER_LOCK_MS = 10 * 60 * 1000; // 10 minutes countdown like reference app
+
+const MILESTONES = [
+  { target: 2000, reward: 10, label: '2K' },
+  { target: 5000, reward: 17, label: '5K' },
+  { target: 10000, reward: 57, label: '10K' },
+  { target: 20000, reward: 97, label: '20K' },
+  { target: 50000, reward: 197, label: '50K' }
+];
 
 function round2(n) {
   return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 }
 
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function isToday(isoStr) {
+  return Boolean(isoStr && isoStr.slice(0, 10) === todayKey());
+}
+
+function isYesterday(isoStr) {
   if (!isoStr) return false;
-  return isoStr.slice(0, 10) === new Date().toISOString().slice(0, 10);
+  const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  return isoStr.slice(0, 10) === y;
+}
+
+function withinDays(isoStr, days) {
+  if (!isoStr) return false;
+  return (Date.now() - new Date(isoStr).getTime()) <= days * 86400000;
 }
 
 function detectSlab(amount) {
@@ -43,6 +65,9 @@ function releaseExpiredOrders() {
       o.status = 'OPEN';
       o.claimed_by = null;
       o.locked_until = null;
+      o.payer_provider = null;
+      o.payer_vpa = null;
+      o.payer_card_id = null;
       changed = true;
     }
   }
@@ -72,7 +97,7 @@ function completeOrder(orderId) {
   const user = db.state.users.find(u => u.id === order.claimed_by);
   if (!user) throw new Error('Claimed user not found');
 
-  const teamPct = parseFloat(db.state.settings.team_commission_pct || '0.5');
+  const teamPct = parseFloat(db.state.settings.team_commission_pct || '0.4');
   const commission = round2((order.amount * order.commission_pct) / 100);
   const bonus = round2(order.activity_bonus || 0);
   const totalCredit = round2(order.amount + commission + bonus);
@@ -94,7 +119,7 @@ function completeOrder(orderId) {
     addTx(user.id, 'BONUS', bonus, `Activity bonus ${order.order_code}`);
   }
 
-  // Upline Team Commission
+  // Upline Team Commission (Level A)
   if (user.referred_by) {
     const upline = db.state.users.find(u => u.id === user.referred_by);
     const teamComm = round2((order.amount * teamPct) / 100);
@@ -109,7 +134,6 @@ function completeOrder(orderId) {
   return { order_code: order.order_code, totalCredit, commission, bonus };
 }
 
-// Middlewares
 function auth(req, res, next) {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   if (!token) return res.status(401).json({ error: 'Login required' });
@@ -137,7 +161,6 @@ function verifyGatewaySig(req, res, next) {
   return res.status(401).json({ error: 'Invalid gateway signature/key' });
 }
 
-// ==================== HEALTH CHECK ====================
 app.get('/health', (req, res) => res.json({ status: 'ok', app: db.state.settings.app_name }));
 
 // ==================== AUTH ====================
@@ -179,6 +202,7 @@ app.post('/api/auth/register', (req, res) => {
     performance_quota: 0,
     performance_target: 300,
     upi_task_claimed: 0,
+    claimed_milestones: [],
     created_at: new Date().toISOString()
   };
 
@@ -225,24 +249,34 @@ app.post('/api/auth/password', auth, (req, res) => {
   res.json({ message: 'Login Password update ho gaya' });
 });
 
-// ==================== DASHBOARD & UPI ====================
+// ==================== DASHBOARD, MILESTONES & UPI ====================
 app.get('/api/dashboard', auth, (req, res) => {
   releaseExpiredOrders();
   const user = db.state.users.find(u => u.id === req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   const myTxToday = db.state.transactions.filter(t => t.user_id === user.id && isToday(t.created_at));
+  const todayDeposit = round2(myTxToday.filter(t => t.type === 'ORDER_CREDIT').reduce((s, t) => s + t.amount, 0));
   const today = {
-    today_deposit: round2(myTxToday.filter(t => t.type === 'ORDER_CREDIT').reduce((s, t) => s + t.amount, 0)),
+    today_deposit: todayDeposit,
     today_withdrawal: round2(myTxToday.filter(t => t.type === 'WITHDRAWAL' && t.status !== 'REJECTED').reduce((s, t) => s + t.amount, 0)),
     today_earnings: round2(myTxToday.filter(t => t.type === 'COMMISSION').reduce((s, t) => s + t.amount, 0)),
     team_commission: round2(myTxToday.filter(t => t.type === 'TEAM_COMMISSION').reduce((s, t) => s + t.amount, 0)),
     today_bonus: round2(myTxToday.filter(t => t.type === 'BONUS').reduce((s, t) => s + t.amount, 0))
   };
 
+  const claimedList = Array.isArray(user.claimed_milestones) ? user.claimed_milestones : [];
+  const prefix = todayKey() + ':';
+  const milestones = MILESTONES.map(m => ({
+    ...m,
+    claimed: claimedList.includes(prefix + m.target),
+    eligible: todayDeposit >= m.target
+  }));
+
   const paymentMethods = db.state.payment_methods.filter(m => m.user_id === user.id).reverse();
   const sublinesCount = db.state.users.filter(u => u.referred_by === user.id).length;
   const abnormalCount = db.state.orders.filter(o => o.claimed_by === user.id && o.status === 'ABNORMAL').length;
+  const activeOrder = db.state.orders.find(o => o.claimed_by === user.id && o.status === 'LOCKED') || null;
   const pendingWithdrawal = round2(
     db.state.transactions
       .filter(t => t.user_id === user.id && t.type === 'WITHDRAWAL' && t.status === 'PENDING')
@@ -275,6 +309,8 @@ app.get('/api/dashboard', auth, (req, res) => {
   res.json({
     user: safeUser,
     today,
+    milestones,
+    active_order: activeOrder,
     payment_methods: paymentMethods,
     sublines_count: sublinesCount,
     abnormal_count: abnormalCount,
@@ -282,8 +318,39 @@ app.get('/api/dashboard', auth, (req, res) => {
   });
 });
 
+app.post('/api/rewards/claim-milestone', auth, (req, res) => {
+  const target = Number(req.body.target);
+  const milestone = MILESTONES.find(m => m.target === target);
+  if (!milestone) return res.status(400).json({ error: 'Invalid milestone' });
+
+  const user = db.state.users.find(u => u.id === req.user.id);
+  const todayDeposit = round2(
+    db.state.transactions
+      .filter(t => t.user_id === user.id && t.type === 'ORDER_CREDIT' && isToday(t.created_at))
+      .reduce((s, t) => s + t.amount, 0)
+  );
+
+  if (todayDeposit < milestone.target) {
+    return res.status(400).json({ error: `Pehle ₹${milestone.target} daily quota complete karein` });
+  }
+
+  user.claimed_milestones = Array.isArray(user.claimed_milestones) ? user.claimed_milestones : [];
+  const key = `${todayKey()}:${milestone.target}`;
+  if (user.claimed_milestones.includes(key)) {
+    return res.status(400).json({ error: 'Ye reward aaj ke liye pehle hi claim ho chuka hai' });
+  }
+
+  user.claimed_milestones.push(key);
+  user.balance = round2(user.balance + milestone.reward);
+  user.total_bonus = round2(user.total_bonus + milestone.reward);
+  addTx(user.id, 'BONUS', milestone.reward, `Daily Quota Reward (${milestone.label})`);
+  db.save();
+
+  res.json({ message: `₹${milestone.reward} Reward wallet me credit ho gaya!` });
+});
+
 app.post('/api/upi/bind', auth, (req, res) => {
-  const { type, upi_id, account_name, account_no, ifsc } = req.body;
+  const { provider, type, upi_id, account_name, account_no, ifsc } = req.body;
   if (!upi_id && !account_no) {
     return res.status(400).json({ error: 'UPI ID ya Bank Account Number zaroori hai' });
   }
@@ -293,6 +360,7 @@ app.post('/api/upi/bind', auth, (req, res) => {
   db.state.payment_methods.push({
     id: db.nextId('payment_methods'),
     user_id: user.id,
+    provider: String(provider || 'PhonePe').trim(),
     type: type || (upi_id ? 'UPI' : 'BANK'),
     upi_id: String(upi_id || '').trim(),
     account_name: String(account_name || '').trim(),
@@ -312,7 +380,7 @@ app.post('/api/upi/bind', auth, (req, res) => {
   }
 
   db.save();
-  res.json({ message: 'UPI / Bank bind ho gaya!', bonus_awarded: bonusAwarded });
+  res.json({ message: `${provider || 'UPI'} tool add ho gaya!`, bonus_awarded: bonusAwarded });
 });
 
 // ==================== ORDER MATCHING POOL ====================
@@ -350,22 +418,23 @@ app.get('/api/orders/market', auth, (req, res) => {
     sort === 'asc' ? a.sample_amount - b.sample_amount : b.sample_amount - a.sample_amount
   );
 
+  const activeOrder = db.state.orders.find(o => o.claimed_by === req.user.id && o.status === 'LOCKED') || null;
   const myOrders = db.state.orders
     .filter(o => o.claimed_by === req.user.id)
     .sort((a, b) => b.id - a.id)
     .slice(0, 30);
 
-  res.json({ slabs, my_orders: myOrders });
+  res.json({ slabs, active_order: activeOrder, my_orders: myOrders });
 });
 
 app.post('/api/orders/claim', auth, (req, res) => {
   releaseExpiredOrders();
-  const { slab, channel } = req.body;
+  const { slab, channel, payment_method_id } = req.body;
   const ch = channel === 'USDT' ? 'USDT' : 'BANK';
 
   const existingLock = db.state.orders.find(o => o.claimed_by === req.user.id && o.status === 'LOCKED');
   if (existingLock) {
-    return res.status(400).json({ error: 'Aapka ek order pehle se active hai. Tools tab me jaakar UTR submit karein.' });
+    return res.status(400).json({ error: 'Aapka ek order pehle se pending hai. Upar pending banner par tap karein.' });
   }
 
   const order = db.state.orders.find(o => o.status === 'OPEN' && o.slab === slab && o.channel === ch);
@@ -374,13 +443,38 @@ app.post('/api/orders/claim', auth, (req, res) => {
   }
 
   const user = db.state.users.find(u => u.id === req.user.id);
+  const pm = db.state.payment_methods.find(m => m.id === Number(payment_method_id) && m.user_id === user.id)
+    || db.state.payment_methods.find(m => m.user_id === user.id);
+
   order.status = 'LOCKED';
   order.claimed_by = user.id;
   order.locked_until = Date.now() + ORDER_LOCK_MS;
+  order.payer_provider = pm ? (pm.provider || pm.type) : 'UPI';
+  order.payer_vpa = pm ? (pm.upi_id || pm.account_no) : 'Not Bound';
+  order.payer_card_id = `${user.uid}_${Date.now()}`;
   user.pending_balance = round2(user.pending_balance + order.amount);
 
   db.save();
   res.json({ order });
+});
+
+app.post('/api/orders/cancel', auth, (req, res) => {
+  const orderId = Number(req.body.order_id);
+  const order = db.state.orders.find(o => o.id === orderId && o.claimed_by === req.user.id && o.status === 'LOCKED');
+  if (!order) return res.status(400).json({ error: 'Active pending order nahi mila' });
+
+  const user = db.state.users.find(u => u.id === req.user.id);
+  if (user) user.pending_balance = round2(Math.max(0, user.pending_balance - order.amount));
+
+  order.status = 'OPEN';
+  order.claimed_by = null;
+  order.locked_until = null;
+  order.payer_provider = null;
+  order.payer_vpa = null;
+  order.payer_card_id = null;
+
+  db.save();
+  res.json({ message: 'Order cancel karke pool me wapas release kar diya gaya' });
 });
 
 app.post('/api/orders/submit-utr', auth, (req, res) => {
@@ -406,6 +500,52 @@ app.post('/api/orders/submit-utr', auth, (req, res) => {
 
   db.save();
   res.json({ message: 'UTR submit ho gaya! Verification ke baad balance & commission credit ho jayega.' });
+});
+
+// ==================== USDT DEPOSIT SUBMISSION ====================
+app.post('/api/usdt/deposit', auth, (req, res) => {
+  const network = req.body.network === 'BEP20' ? 'BEP20' : 'TRC20';
+  const usdtAmt = round2(parseFloat(req.body.usdt_amount));
+  const txHash = String(req.body.tx_hash || '').trim();
+  if (!usdtAmt || usdtAmt < 10) return res.status(400).json({ error: 'Minimum deposit 10 USDT hai' });
+  if (txHash.length < 10) return res.status(400).json({ error: 'Valid TX Hash enter karein' });
+
+  const rate = parseFloat(db.state.settings.usdt_rate || '110');
+  const inrAmt = round2(usdtAmt * rate);
+  const user = db.state.users.find(u => u.id === req.user.id);
+
+  const order = {
+    id: db.nextId('orders'),
+    task_id: `usdt_${user.uid}_${Date.now()}`,
+    order_code: `USDT${String(Date.now()).slice(-7)}`,
+    merchant_ref: network,
+    channel: 'USDT',
+    slab: network,
+    amount: inrAmt,
+    commission_pct: 0,
+    activity_bonus: 0,
+    quota_credit: inrAmt,
+    receiver_upi: network === 'BEP20' ? db.state.settings.usdt_bep20_address : db.state.settings.usdt_trc20_address,
+    receiver_name: `USDT ${network}`,
+    payee_account: network,
+    payee_ifsc: `${usdtAmt} USDT`,
+    payer_provider: network,
+    payer_vpa: txHash,
+    payer_card_id: user.uid,
+    status: 'SUBMITTED',
+    claimed_by: user.id,
+    locked_until: null,
+    utr: txHash,
+    abnormal_reason: null,
+    created_at: new Date().toISOString(),
+    completed_at: null
+  };
+
+  db.state.orders.push(order);
+  user.locking_balance = round2(user.locking_balance + inrAmt);
+  db.save();
+
+  res.json({ message: `USDT (${network}) deposit submit ho gaya! Admin approval par ₹${inrAmt} credit hoga.` });
 });
 
 // ==================== WALLET & TEAMS ====================
@@ -440,23 +580,57 @@ app.get('/api/wallet/history', auth, (req, res) => {
 });
 
 app.get('/api/teams', auth, (req, res) => {
-  const sublines = db.state.users
-    .filter(u => u.referred_by === req.user.id)
-    .map(u => ({ uid: u.uid, phone: u.phone, total_deposit: u.total_deposit, created_at: u.created_at }))
-    .reverse();
+  const levelA = db.state.users.filter(u => u.referred_by === req.user.id);
+  const levelAIds = new Set(levelA.map(u => u.id));
+  const levelB = db.state.users.filter(u => u.referred_by && levelAIds.has(u.referred_by));
+  const allTeam = [...levelA, ...levelB];
+  const allTeamIds = new Set(allTeam.map(u => u.id));
 
-  const commissions = db.state.transactions
-    .filter(t => t.user_id === req.user.id && t.type === 'TEAM_COMMISSION')
-    .sort((a, b) => b.id - a.id)
-    .slice(0, 30);
+  const teamOrders = db.state.orders.filter(o => o.claimed_by && allTeamIds.has(o.claimed_by) && o.status === 'COMPLETED');
+  const myCommTx = db.state.transactions.filter(t => t.user_id === req.user.id && t.type === 'TEAM_COMMISSION');
 
-  res.json({ sublines, commissions });
+  function calcPeriod(fn) {
+    const pOrders = teamOrders.filter(o => fn(o.completed_at || o.created_at));
+    const pComm = myCommTx.filter(t => fn(t.created_at));
+    const pUsers = allTeam.filter(u => fn(u.created_at));
+    const activeIds = new Set(pOrders.map(o => o.claimed_by));
+    return {
+      deposit: round2(pOrders.reduce((s, o) => s + o.amount, 0)),
+      commission: round2(pComm.reduce((s, t) => s + t.amount, 0)),
+      orders: pOrders.length,
+      active_users: activeIds.size || pUsers.length,
+      new_users: pUsers.length
+    };
+  }
+
+  const totalDeposit = round2(allTeam.reduce((s, u) => s + u.total_deposit, 0));
+  const totalCommission = round2(myCommTx.reduce((s, t) => s + t.amount, 0));
+
+  res.json({
+    summary: {
+      total_deposit: totalDeposit,
+      team_commission: totalCommission,
+      total_success_order: teamOrders.length,
+      total_user: allTeam.length
+    },
+    periods: {
+      today: calcPeriod(isToday),
+      yesterday: calcPeriod(isYesterday),
+      weekly: calcPeriod(d => withinDays(d, 7)),
+      monthly: calcPeriod(d => withinDays(d, 30))
+    },
+    levels: [
+      { name: 'Level A', number: levelA.length, proportion: `${db.state.settings.team_commission_pct || '0.4'}%`, earn: totalCommission },
+      { name: 'Level B', number: levelB.length, proportion: '0.2%', earn: 0 }
+    ],
+    sublines: levelA.map(u => ({ uid: u.uid, phone: u.phone, total_deposit: u.total_deposit, created_at: u.created_at })).reverse(),
+    commissions: myCommTx.sort((a, b) => b.id - a.id).slice(0, 30)
+  });
 });
 
 // ==================== GATEWAY & WEBHOOKS ====================
-// 1. Merchant Order Push Gateway
 app.post('/api/gateway/merchant-order', verifyGatewaySig, (req, res) => {
-  const { merchant_ref, amount, receiver_upi, receiver_name, channel } = req.body;
+  const { merchant_ref, amount, receiver_upi, receiver_name, channel, payee_account, payee_ifsc } = req.body;
   const amt = round2(parseFloat(amount));
   if (!amt || !receiver_upi) return res.status(400).json({ error: 'amount & receiver_upi required' });
 
@@ -464,6 +638,7 @@ app.post('/api/gateway/merchant-order', verifyGatewaySig, (req, res) => {
   const quota = round2(amt + (amt * meta.pct) / 100 + meta.bonus);
   const order = {
     id: db.nextId('orders'),
+    task_id: `po_gw_${Date.now()}`,
     order_code: 'GW' + String(Date.now()).slice(-7) + Math.floor(10 + Math.random() * 89),
     merchant_ref: merchant_ref || null,
     channel: channel === 'USDT' ? 'USDT' : 'BANK',
@@ -474,6 +649,11 @@ app.post('/api/gateway/merchant-order', verifyGatewaySig, (req, res) => {
     quota_credit: quota,
     receiver_upi,
     receiver_name: receiver_name || 'Merchant Payout',
+    payee_account: payee_account || '****' + String(Math.floor(1000 + Math.random() * 9000)),
+    payee_ifsc: payee_ifsc || '****' + String(Math.floor(1000 + Math.random() * 9000)),
+    payer_provider: null,
+    payer_vpa: null,
+    payer_card_id: null,
     status: 'OPEN',
     claimed_by: null,
     locked_until: null,
@@ -488,7 +668,6 @@ app.post('/api/gateway/merchant-order', verifyGatewaySig, (req, res) => {
   res.json({ status: 'QUEUED', order_code: order.order_code, slab: order.slab });
 });
 
-// 2. Auto-UTR Bank SMS Callback
 app.post('/api/gateway/sms-callback', verifyGatewaySig, (req, res) => {
   const utr = String(req.body.utr || '').trim();
   const amount = round2(parseFloat(req.body.amount));
@@ -503,7 +682,6 @@ app.post('/api/gateway/sms-callback', verifyGatewaySig, (req, res) => {
   }
 });
 
-// 3. USDT TRC20 Deposit Webhook
 app.post('/api/gateway/usdt-webhook', verifyGatewaySig, (req, res) => {
   const { uid, usdt_amount, tx_hash } = req.body;
   const user = db.state.users.find(u => u.uid === String(uid));
@@ -579,6 +757,7 @@ app.post('/api/admin/orders/create', auth, adminOnly, (req, res) => {
   for (let i = 0; i < qty; i++) {
     db.state.orders.push({
       id: db.nextId('orders'),
+      task_id: `po_${Date.now()}${i}`,
       order_code: 'KP' + String(Date.now()).slice(-6) + Math.floor(10 + Math.random() * 89),
       merchant_ref: null,
       channel: channel === 'USDT' ? 'USDT' : 'BANK',
@@ -589,6 +768,11 @@ app.post('/api/admin/orders/create', auth, adminOnly, (req, res) => {
       quota_credit: quota,
       receiver_upi: String(receiver_upi).trim(),
       receiver_name: String(receiver_name || 'Verified Merchant').trim(),
+      payee_account: '****' + String(Math.floor(1000 + Math.random() * 9000)),
+      payee_ifsc: '****' + String(Math.floor(1000 + Math.random() * 9000)),
+      payer_provider: null,
+      payer_vpa: null,
+      payer_card_id: null,
       status: 'OPEN',
       claimed_by: null,
       locked_until: null,
@@ -654,4 +838,4 @@ app.post('/api/admin/users/:id/balance', auth, adminOnly, (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`KoraPay server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`KoraPay v2 server running on port ${PORT}`));
