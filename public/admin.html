@@ -38,14 +38,13 @@
 
   <div id="panel" style="display:none;">
     <div class="tabs">
-      <button class="tab-btn active" onclick="showSection('secOrders', this)">Orders & Pool</button>
+      <button class="tab-btn active" onclick="showSection('secOrders', this)">Orders &amp; Pool</button>
       <button class="tab-btn" onclick="showSection('secWithdrawals', this)">Withdrawals</button>
       <button class="tab-btn" onclick="showSection('secUsers', this)">Users</button>
-      <button class="tab-btn" onclick="showSection('secSettings', this)">App & Gateway Settings</button>
+      <button class="tab-btn" onclick="showSection('secSettings', this)">App &amp; Gateway Settings</button>
       <button class="btn-blue" onclick="loadAdmin()">↻ Refresh</button>
     </div>
 
-    <!-- ORDERS SECTION -->
     <div id="secOrders">
       <div class="card">
         <h3>Push New Orders to Matching Pool</h3>
@@ -60,17 +59,16 @@
       </div>
 
       <div class="card">
-        <h3>Live Orders & UTR Queue</h3>
+        <h3>Live Orders &amp; UTR Queue</h3>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>Code</th><th>Channel</th><th>Amount</th><th>User</th><th>UTR</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Code</th><th>Channel</th><th>Amount</th><th>User</th><th>Tool / UTR</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="ordersTable"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- WITHDRAWALS SECTION -->
     <div id="secWithdrawals" style="display:none;">
       <div class="card">
         <h3>Withdrawal Requests</h3>
@@ -83,7 +81,6 @@
       </div>
     </div>
 
-    <!-- USERS SECTION -->
     <div id="secUsers" style="display:none;">
       <div class="card">
         <h3>Registered Users</h3>
@@ -96,16 +93,17 @@
       </div>
     </div>
 
-    <!-- SETTINGS & GATEWAY SECTION -->
     <div id="secSettings" style="display:none;">
       <div class="card">
-        <h3>App Branding, Live Rates & Gateway Secret</h3>
+        <h3>App Branding, USDT Addresses &amp; Rates</h3>
         <div class="grid">
           <div><label>App Name</label><input id="sAppName" /></div>
           <div><label>USDT Rate (INR)</label><input id="sUsdt" /></div>
           <div><label>INR Bonus Ratio (%)</label><input id="sBonus" /></div>
           <div><label>Team Comm (%)</label><input id="sTeam" /></div>
           <div><label>Bind UPI Task (₹)</label><input id="sTask" /></div>
+          <div><label>USDT BEP20 Address</label><input id="sBep20" /></div>
+          <div><label>USDT TRC20 Address</label><input id="sTrc20" /></div>
           <div><label>WhatsApp Support URL</label><input id="sWa" /></div>
           <div><label>Telegram Support URL</label><input id="sTg" /></div>
           <div><label>Gateway Secret Key</label><input id="sGwSecret" /></div>
@@ -114,12 +112,12 @@
       </div>
 
       <div class="card">
-        <h3>Gateway Webhook Endpoints (For External Automation)</h3>
+        <h3>Gateway Webhook Endpoints</h3>
         <p style="font-size:13px;color:#4b5563;line-height:1.7;">
           • <b>Push Merchant Order:</b> <code>POST /api/gateway/merchant-order</code><br/>
           • <b>Auto-UTR SMS Callback:</b> <code>POST /api/gateway/sms-callback</code><br/>
-          • <b>USDT TRC20 Webhook:</b> <code>POST /api/gateway/usdt-webhook</code><br/>
-          Header: <code>x-gateway-key: [Gateway Secret Key]</code> ya HMAC-SHA256 <code>x-signature</code>.
+          • <b>USDT Webhook:</b> <code>POST /api/gateway/usdt-webhook</code><br/>
+          Header: <code>x-gateway-key: [Gateway Secret Key]</code>
         </p>
         <button class="btn-blue" onclick="testGatewayPush()">Test Merchant Gateway Push (₹300 Order)</button>
       </div>
@@ -172,6 +170,8 @@
     document.getElementById('sBonus').value = d.settings.inr_bonus_ratio;
     document.getElementById('sTeam').value = d.settings.team_commission_pct;
     document.getElementById('sTask').value = d.settings.bind_upi_reward;
+    document.getElementById('sBep20').value = d.settings.usdt_bep20_address || '';
+    document.getElementById('sTrc20').value = d.settings.usdt_trc20_address || '';
     document.getElementById('sWa').value = d.settings.support_whatsapp || '';
     document.getElementById('sTg').value = d.settings.support_telegram || '';
     document.getElementById('sGwSecret').value = d.settings.gateway_secret || '';
@@ -182,7 +182,7 @@
         <td>${o.channel}</td>
         <td>₹${o.amount}</td>
         <td>${o.user_uid || '-'}</td>
-        <td>${o.utr || '-'}</td>
+        <td>${o.payer_provider || '-'}<br/><b>${o.utr || '-'}</b></td>
         <td><b>${o.status}</b></td>
         <td>
           ${['SUBMITTED','ABNORMAL'].includes(o.status) ? `
@@ -203,7 +203,7 @@
         <td>
           ${w.status === 'PENDING' ? `
             <button class="btn-green" onclick="handleWithdrawal(${w.id}, 'approve')">Approve</button>
-            <button class="btn-red" onclick="handleWithdrawal(${w.id}, 'reject')">Reject & Refund</button>
+            <button class="btn-red" onclick="handleWithdrawal(${w.id}, 'reject')">Reject &amp; Refund</button>
           ` : '-'}
         </td>
       </tr>
@@ -231,6 +231,8 @@
         inr_bonus_ratio: document.getElementById('sBonus').value,
         team_commission_pct: document.getElementById('sTeam').value,
         bind_upi_reward: document.getElementById('sTask').value,
+        usdt_bep20_address: document.getElementById('sBep20').value,
+        usdt_trc20_address: document.getElementById('sTrc20').value,
         support_whatsapp: document.getElementById('sWa').value,
         support_telegram: document.getElementById('sTg').value,
         gateway_secret: document.getElementById('sGwSecret').value

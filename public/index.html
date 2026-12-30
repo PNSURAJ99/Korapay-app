@@ -7,27 +7,26 @@
   <link rel="manifest" href="/manifest.json" />
   <title>KoraPay</title>
   <style>
-    :root { --bg: #f4f5f7; --card: #ffffff; --dark: #1f2024; --accent: #5b21b6; --orange: #ea580c; --muted: #6b7280; --border: #e5e7eb; }
+    :root { --bg: #f4f5f7; --card: #ffffff; --dark: #222327; --accent: #5b21b6; --orange: #ea580c; --gold: #f59e0b; --muted: #6b7280; --border: #e5e7eb; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #e5e7eb; display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; padding-bottom: 76px; position: relative; overflow-x: hidden; }
+    .app { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; padding-bottom: 78px; position: relative; overflow-x: hidden; }
     .hidden { display: none !important; }
-    .btn-dark { background: var(--dark); color: #fff; border: none; border-radius: 10px; padding: 13px; font-weight: 600; font-size: 15px; width: 100%; cursor: pointer; }
-    .btn-dark:active { opacity: 0.85; }
+    .btn-dark { background: var(--dark); color: #fff; border: none; border-radius: 26px; padding: 13px; font-weight: 700; font-size: 15px; width: 100%; cursor: pointer; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid var(--dark); border-radius: 26px; padding: 12px; font-weight: 700; font-size: 15px; width: 100%; cursor: pointer; }
     .btn-sm { padding: 8px 16px; border-radius: 20px; width: auto; font-size: 13px; }
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; font-size: 14px; background: #fff; }
 
     /* Auth */
     .auth-box { padding: 48px 20px; }
     .auth-logo { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg,#1f2024,#5b21b6); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; margin-bottom:14px; }
-    .auth-box h1 { font-size: 26px; margin-bottom: 6px; color: var(--dark); }
-    .input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; font-size: 14px; background: #fff; }
 
     /* Home */
     .notice-banner { margin: 10px 12px; background: linear-gradient(135deg, #2b180b, #0f0f12); color: #fff; border-radius: 16px; padding: 16px; position: relative; overflow: hidden; }
     .notice-banner h2 { color: #f6c48a; font-size: 18px; margin-bottom: 6px; }
     .notice-banner p { font-size: 11px; color: #d1d5db; line-height: 1.5; max-width: 78%; }
-    .notice-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; box-shadow: 0 6px 18px rgba(234,88,12,0.4); }
+    .notice-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
     .notice-btn { margin-top: 10px; background: linear-gradient(90deg, #d97706, #b45309); border: none; color: #fff; padding: 5px 14px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .ticker { background: #fff; margin: 0 12px 10px; padding: 8px 12px; border-radius: 10px; font-size: 12px; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ratio-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; align-items: center; }
@@ -38,8 +37,20 @@
     .stat-tile .val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--dark); }
     .quota-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
     .quota-pill { background: var(--dark); color: #fff; padding: 4px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
-    .task-card { width: 132px; background: #fff; border-radius: 12px; padding: 12px; text-align: center; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin: 10px 12px; cursor: pointer; }
-    .hot-tag { position: absolute; top: 0; left: 0; background: #ea580c; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 12px 0 8px 0; }
+    .task-card { width: 152px; background: #fff; border-radius: 12px; padding: 14px 12px; text-align: center; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin: 10px 12px; cursor: pointer; }
+    .hot-tag { position: absolute; top: 0; left: 0; background: #ea580c; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 12px 0 8px 0; }
+    .go-pill { margin-top: 8px; border: 1px solid var(--dark); background: #fff; color: var(--dark); border-radius: 14px; padding: 3px 22px; font-size: 12px; font-weight: 600; }
+
+    /* Daily Quota Milestone Card */
+    .reward-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .timer-boxes { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #374151; }
+    .t-box { border: 1px solid #d1d5db; padding: 2px 6px; border-radius: 6px; min-width: 26px; text-align: center; }
+    .milestone-nodes { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; gap: 4px; }
+    .m-coin { width: 28px; height: 28px; border-radius: 50%; background: #374151; color: #fff; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .m-coin.eligible { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
+    .m-coin.claimed { background: #9ca3af; }
+    .m-bar { height: 6px; background: #d1d5db; border-radius: 6px; margin: 8px 4px; overflow: hidden; }
+    .m-bar-fill { height: 100%; background: var(--dark); width: 8%; transition: width 0.3s; }
 
     /* Deposit / Market */
     .top-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
@@ -49,11 +60,46 @@
     .filter-row { display: flex; gap: 8px; margin: 10px 12px; align-items: center; }
     .filter-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 16px; font-size: 13px; background: #fff; width: 100%; }
     .sort-btn { background: #e5e7eb; border: none; padding: 8px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .pending-strip { margin: 10px 12px 4px; background: #26272b; color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .pending-tag { border: 1px solid #f59e0b; color: #f59e0b; font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .pending-warn { margin: 0 14px 10px; color: #b91c1c; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.4; }
     .slab-card { background: #fff; margin: 10px 12px; padding: 14px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
     .slab-top { display: flex; justify-content: space-between; align-items: center; }
     .slab-title { font-size: 17px; font-weight: 800; color: var(--dark); }
     .badge-bank { border: 1px solid #ef4444; color: #ef4444; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
     .slab-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; font-size: 13px; }
+    .usdt-net-card { background: #fff; margin: 12px; padding: 20px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .net-icon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 20px; }
+
+    /* Wallet / Provider Cards */
+    .provider-card { background: #fff; border: 1.5px solid #e5e7eb; border-radius: 14px; padding: 14px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; cursor: pointer; }
+    .provider-card.selected { border-color: var(--dark); background: #fafafa; }
+    .ribbon { position: absolute; top: 8px; left: -24px; background: #dc2626; color: #fff; font-size: 8px; font-weight: 800; padding: 2px 26px; transform: rotate(-42deg); letter-spacing: 0.4px; }
+    .p-badge { width: 40px; height: 40px; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0; }
+    .tag-dark { background: #2d2e32; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 5px; margin-right: 4px; display: inline-block; }
+    .tag-light { background: #e5e7eb; color: #6b7280; font-size: 10px; padding: 2px 8px; border-radius: 5px; margin-right: 4px; display: inline-block; }
+    .radio-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .provider-card.selected .radio-dot { border-color: var(--dark); }
+    .provider-card.selected .radio-dot::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--dark); }
+
+    /* Transition Info Fullscreen */
+    .full-screen { position: fixed; inset: 0; background: #f8f9fb; z-index: 120; display: flex; justify-content: center; overflow-y: auto; }
+    .full-inner { width: 100%; max-width: 430px; min-height: 100vh; background: #fff; padding: 14px 16px 28px; }
+    .ti-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; }
+    .ti-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .ti-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid #f1f5f9; }
+    .ti-lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .ti-val { font-size: 14px; font-weight: 700; color: var(--dark); word-break: break-all; }
+
+    /* Teams */
+    .team-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .team-table th { background: #26272b; color: #fff; padding: 9px 6px; font-weight: 600; }
+    .team-table th:first-child { border-radius: 8px 0 0 8px; }
+    .team-table th:last-child { border-radius: 0 8px 8px 0; }
+    .team-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid #f3f4f6; font-weight: 600; }
+    .team-table td:first-child { text-align: left; color: var(--muted); font-weight: 500; }
+    .social-row { display: flex; justify-content: center; gap: 18px; margin: 14px 0 6px; }
+    .soc-btn { width: 42px; height: 42px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: none; cursor: pointer; }
 
     /* Assets */
     .assets-header { padding: 16px 14px 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -64,14 +110,17 @@
     .func-icon { width: 42px; height: 42px; border-radius: 12px; background: #581c87; color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-weight: 700; font-size: 16px; }
     .menu-row { background: #fff; margin: 8px 12px; padding: 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; cursor: pointer; }
 
-    /* Bottom Nav & Modals */
+    /* Bottom Nav, Floating WA & Modals */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0 10px; z-index: 50; }
     .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
     .nav-item.active { color: var(--dark); font-weight: 700; }
     .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
     .wa-float { position: fixed; bottom: 84px; right: max(14px, calc(50% - 200px)); width: 48px; height: 48px; border-radius: 50%; background: #22c55e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; text-decoration: none; box-shadow: 0 4px 12px rgba(34,197,94,0.4); z-index: 40; font-size: 13px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: flex-end; justify-content: center; z-index: 100; }
-    .modal { width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; z-index: 150; }
+    .modal-bg.center { align-items: center; padding: 16px; }
+    .modal { width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; }
+    .promo-card { width: 100%; max-width: 370px; background: #fff; border-radius: 18px; padding: 20px 18px; text-align: center; }
+    .promo-close { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: none; font-size: 20px; font-weight: 700; margin: 14px auto 0; display: block; cursor: pointer; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
     .pill-OPEN { background: #dbeafe; color: #1d4ed8; }
     .pill-LOCKED { background: #fef3c7; color: #b45309; }
@@ -126,7 +175,7 @@
 
       <div style="padding:2px 14px;font-size:13px;color:#374151;" id="upiStatusText">You have bound UPI successfully</div>
       <div style="padding:8px 12px;">
-        <button class="btn-dark" onclick="openBindModal()">Bind UPI Now</button>
+        <button class="btn-dark" style="border-radius:10px;" onclick="openWalletAddScreen()">Bind UPI Now</button>
       </div>
 
       <div class="card">
@@ -145,10 +194,27 @@
         </div>
       </div>
 
-      <div class="task-card" onclick="openBindModal()">
+      <div class="task-card" onclick="openWalletAddScreen('PhonePe')">
         <span class="hot-tag">HOT</span>
-        <div style="width:42px;height:42px;border-radius:10px;background:#6d28d9;color:#fff;margin:8px auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">पे</div>
-        <div style="font-size:12px;font-weight:700;">Bind UPI Task<br>(<span id="hTaskReward">20</span> INR)</div>
+        <div style="width:44px;height:44px;border-radius:12px;background:#6d28d9;color:#fff;margin:8px auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">पे</div>
+        <div style="font-size:13px;font-weight:800;">Bind UPI Task<br>(<span id="hTaskReward">20</span> INR)</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Bind Phonepe UPI</div>
+        <button class="go-pill">Go</button>
+      </div>
+
+      <!-- DAILY QUOTA REWARD CARD -->
+      <div class="card">
+        <div class="reward-header">
+          <div style="font-weight:800;border-left:3px solid var(--dark);padding-left:8px;">Reward:<span id="mRewardEarned">0</span></div>
+          <div class="timer-boxes">
+            <span class="t-box" id="midH">00</span>:<span class="t-box" id="midM">00</span>:<span class="t-box" id="midS">00</span>
+            <span style="background:var(--dark);color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;" onclick="alert('Complete daily deposit quota to claim extra cash rewards!')">?</span>
+          </div>
+        </div>
+        <div class="milestone-nodes" id="milestoneTop"></div>
+        <div class="m-bar"><div class="m-bar-fill" id="milestoneFill"></div></div>
+        <div class="milestone-nodes" id="milestoneBottom" style="font-size:11px;color:var(--muted);"></div>
+        <div style="margin-top:14px;font-size:15px;color:#4b5563;">Quota: <b style="color:var(--dark);" id="mDailyQuota">₹0</b></div>
       </div>
     </section>
 
@@ -159,34 +225,77 @@
         <div class="top-tab" id="chUsdt" onclick="setChannel('USDT')">USDT</div>
       </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:700;">🏦 Balance</span>
-          <span style="font-size:18px;font-weight:800;" id="dBalance">₹0.00</span>
+      <!-- BANK VIEW -->
+      <div id="bankMarketView">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;">🏦 Balance</span>
+            <span style="font-size:18px;font-weight:800;" id="dBalance">₹0.00</span>
+          </div>
+          <div class="mini-stats">
+            <div><div style="font-weight:800;" id="dTotalDep">0</div><div style="font-size:11px;color:var(--muted);">Total Deposit</div></div>
+            <div><div style="font-weight:800;" id="dTodayDep">0</div><div style="font-size:11px;color:var(--muted);">Today Deposit</div></div>
+            <div><div style="font-weight:800;" id="dPending">0</div><div style="font-size:11px;color:var(--muted);">Pending</div></div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:#dc2626;font-weight:600;cursor:pointer;" onclick="openHowToModal()">▶ How Buy Quota?</div>
         </div>
-        <div class="mini-stats">
-          <div><div style="font-weight:800;" id="dTotalDep">0</div><div style="font-size:11px;color:var(--muted);">Total Deposit</div></div>
-          <div><div style="font-weight:800;" id="dTodayDep">0</div><div style="font-size:11px;color:var(--muted);">Today Deposit</div></div>
-          <div><div style="font-weight:800;" id="dPending">0</div><div style="font-size:11px;color:var(--muted);">Pending</div></div>
+
+        <div class="filter-row">
+          <input id="fMin" type="number" placeholder="Min" oninput="loadMarket()" />
+          <input id="fMax" type="number" placeholder="Max" oninput="loadMarket()" />
+          <button class="sort-btn" onclick="toggleSort()" id="sortBtn">Amount ↑</button>
         </div>
-        <div style="margin-top:10px;font-size:12px;color:#dc2626;font-weight:600;cursor:pointer;" onclick="openHowToModal()">▶ How Buy Quota?</div>
+
+        <!-- ACTIVE PENDING ORDER BANNER -->
+        <div id="pendingBannerBox" class="hidden">
+          <div class="pending-strip" onclick="openTransitionScreen(state.active_order)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pending-tag">Pending</span>
+              <b id="pbAmount">0.00 INR</b>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+              <span style="color:#f87171;font-weight:700;">⏱ <span id="pbTimer">09:59</span></span>
+              <b id="pbQuota">+0.00 &gt;&gt;</b>
+            </div>
+          </div>
+          <div class="pending-warn">If your payment is pending, upload payment proof &amp; UTR, do not cancel the order, and contact support immediately.</div>
+        </div>
+
+        <div id="slabList"></div>
       </div>
 
-      <div class="filter-row">
-        <input id="fMin" type="number" placeholder="Min" oninput="loadMarket()" />
-        <input id="fMax" type="number" placeholder="Max" oninput="loadMarket()" />
-        <button class="sort-btn" onclick="toggleSort()" id="sortBtn">Amount ↑</button>
-      </div>
+      <!-- USDT VIEW -->
+      <div id="usdtMarketView" class="hidden">
+        <div class="usdt-net-card" style="background:linear-gradient(90deg,#fffbeb,#ffffff);" onclick="openUsdtDepositModal('BEP20')">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="net-icon" style="background:#f59e0b;">B</div>
+            <div style="font-size:18px;font-weight:800;">BEP20</div>
+          </div>
+          <div style="text-align:left;font-size:13px;line-height:1.8;">
+            <div><b>Limit :</b> 10~100000</div>
+            <div><b>Service charge :</b> 0.01U</div>
+          </div>
+        </div>
 
-      <div id="slabList"></div>
+        <div class="usdt-net-card" style="background:linear-gradient(90deg,#ecfdf5,#ffffff);" onclick="openUsdtDepositModal('TRC20')">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="net-icon" style="background:#10b981;">₮</div>
+            <div style="font-size:18px;font-weight:800;">TRC20</div>
+          </div>
+          <div style="text-align:left;font-size:13px;line-height:1.8;">
+            <div><b>Limit :</b> 10~100000</div>
+            <div><b>Service charge :</b> 1U</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: TOOLS -->
     <section id="tab-tools" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3>My Payment Methods</h3>
-          <button class="btn-dark btn-sm" onclick="openBindModal()">+ Add</button>
+          <h3>My Bound Tools / Wallets</h3>
+          <button class="btn-dark btn-sm" onclick="openWalletAddScreen()">+ Add</button>
         </div>
         <div id="upiList" style="font-size:13px;color:var(--muted);">No UPI bound yet.</div>
       </div>
@@ -198,21 +307,51 @@
 
     <!-- TAB 4: TEAMS -->
     <section id="tab-teams" class="hidden">
-      <div class="card">
-        <h3>Invite & Earn Team Commission</h3>
-        <p style="font-size:12px;color:var(--muted);margin:6px 0;">Apna referral code share karein. Sublines ke har order par automatic commission milega.</p>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <input id="myRefCode" class="input" style="margin:0;font-weight:700;" readonly />
-          <button class="btn-dark btn-sm" onclick="copyText(document.getElementById('myRefCode').value)">Copy</button>
+      <div style="text-align:center;font-size:18px;font-weight:800;padding:14px 0 4px;">Teams</div>
+      <div style="padding:0 12px;">
+        <div class="stats-grid" style="margin-top:6px;">
+          <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Total Deposit</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="tTotalDep">₹0</div></div>
+          <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Team Commission</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="tTotalComm">₹0</div></div>
+          <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Total Success Order</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="tTotalOrders">0</div></div>
+          <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Total User</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="tTotalUsers">0</div></div>
         </div>
       </div>
+
       <div class="card">
-        <h3 style="margin-bottom:8px;">Sublines</h3>
-        <div id="sublinesList" style="font-size:13px;color:var(--muted);">Loading...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-weight:800;border-left:3px solid var(--dark);padding-left:8px;">Team Data</div>
+          <span style="font-size:12px;color:var(--muted);cursor:pointer;" onclick="openHistory('TEAM_COMMISSION')">View Commission &gt;&gt;</span>
+        </div>
+        <table class="team-table">
+          <thead><tr><th>All</th><th>Today</th><th>Yesterday</th><th>Weekly</th><th>Monthly</th></tr></thead>
+          <tbody id="teamDataBody"></tbody>
+        </table>
       </div>
+
+      <div class="card" style="text-align:center;">
+        <div style="font-weight:800;color:var(--muted);margin-bottom:10px;">Share QR Code</div>
+        <img id="teamQrImg" width="150" height="150" style="border:6px solid #fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);" alt="QR" />
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px;background:#f3f4f6;padding:10px 12px;border-radius:10px;">
+          <span id="inviteUrlText" style="font-size:12px;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button style="border:none;background:none;font-size:16px;cursor:pointer;" onclick="copyText(document.getElementById('inviteUrlText').innerText)">📋</button>
+        </div>
+        <div class="social-row">
+          <button class="soc-btn" style="background:#0ea5e9;" onclick="shareInvite('tg')">✈</button>
+          <button class="soc-btn" style="background:#2563eb;" onclick="shareInvite('fb')">f</button>
+          <button class="soc-btn" style="background:#22c55e;" onclick="shareInvite('wa')">W</button>
+          <button class="soc-btn" style="background:#f59e0b;" onclick="copyText(document.getElementById('inviteUrlText').innerText)">➦</button>
+        </div>
+      </div>
+
       <div class="card">
-        <h3 style="margin-bottom:8px;">Team Commission Log</h3>
-        <div id="teamCommList" style="font-size:13px;color:var(--muted);">Loading...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-weight:800;border-left:3px solid var(--dark);padding-left:8px;">My Team Report</div>
+          <span style="font-size:12px;color:var(--muted);cursor:pointer;" onclick="openSublinesModal()">Subline &gt;&gt;</span>
+        </div>
+        <table class="team-table" style="margin-top:4px;">
+          <thead><tr><th>Team</th><th>Number</th><th>Proportion</th><th>Earn</th></tr></thead>
+          <tbody id="teamLevelsBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -281,19 +420,88 @@
   </div>
 </div>
 
-<!-- MODAL -->
+<!-- FULLSCREEN: WALLET PROVIDER ADD SCREEN -->
+<div id="walletScreen" class="full-screen hidden">
+  <div class="full-inner">
+    <div class="ti-header">
+      <span style="font-size:24px;cursor:pointer;" onclick="closeWalletScreen()">‹</span>
+      <b style="font-size:17px;">Wallet</b>
+      <span style="width:20px;"></span>
+    </div>
+    <div id="walletProviderList"></div>
+    <div style="margin-top:16px;">
+      <button class="btn-dark" onclick="proceedAddSelectedProvider()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN: TRANSITION INFORMATION (ORDER PAYMENT) -->
+<div id="transitionScreen" class="full-screen hidden">
+  <div class="full-inner" id="transitionBody"></div>
+</div>
+
+<!-- PROMO 300+100 REWARD POPUP -->
+<div id="promoModal" class="modal-bg center hidden">
+  <div>
+    <div class="promo-card">
+      <div style="font-size:28px;font-weight:900;color:#d97706;">300+100 <span style="color:var(--dark);">Reward</span></div>
+      <p style="font-size:13px;font-weight:700;color:#1f2937;margin-top:10px;line-height:1.5;text-align:left;">
+        Invite new users to finish <span style="color:#d97706;">15</span> orders the same day<br/>
+        Valid for 2 days; expires afterward<br/>
+        The invited person will also receive a reward of <span style="color:#d97706;">100</span> for completing
+      </p>
+      <div style="margin:14px auto;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;padding:18px;font-size:42px;">🎁💵✨</div>
+      <button class="btn-dark" style="border-radius:10px;" onclick="closePromo();switchTab('teams');">Invite Now</button>
+      <ul style="text-align:left;font-size:11px;color:#4b5563;margin-top:12px;padding-left:16px;line-height:1.6;">
+        <li>Invite new users to register via invitation link or code.</li>
+        <li>New users must complete 15 orders on the same day within the validity period.</li>
+        <li>Inviter gets 300 reward, invitee gets 100 reward.</li>
+        <li>Invitations not completed within 2 days will expire.</li>
+      </ul>
+    </div>
+    <button class="promo-close" onclick="closePromo()">✕</button>
+  </div>
+</div>
+
+<!-- GENERIC BOTTOM SHEET MODAL -->
 <div id="modalBg" class="modal-bg hidden" onclick="if(event.target.id==='modalBg') closeModal()">
   <div class="modal" id="modalContent"></div>
 </div>
 
 <script>
+  const PROVIDERS = [
+    { name: 'PhonePe', short: 'पे', bg: '#6d28d9', rec: true, tags: ['Pay In', 'Pay Out'], extra: 'APP' },
+    { name: 'Paytm', short: 'Pm', bg: '#0284c7', rec: true, tags: ['Pay In', 'Pay Out'] },
+    { name: 'Freecharge', short: 'F', bg: '#ea580c', rec: true, tags: ['Pay In', 'Pay Out'] },
+    { name: 'Amazon Pay', short: 'pay', bg: '#1f2937', rec: true, tags: ['Pay In', 'Pay Out'] },
+    { name: 'Paytm Business', short: 'PB', bg: '#0369a1', rec: false, tags: ['Pay In', 'Pay Out', 'No Decimal Point'] },
+    { name: 'BharatPe Business', short: 'BP', bg: '#0d9488', rec: false, tags: ['Pay In', 'Pay Out'] },
+    { name: 'Mobikwik', short: 'M', bg: '#1d4ed8', rec: false, tags: ['Pay In', 'Pay Out'] },
+    { name: 'Google Pay Business', short: 'G', bg: '#2563eb', rec: false, tags: ['Pay In', 'Pay Out', 'No Decimal Point'] }
+  ];
+
   let token = localStorage.getItem('kp_token') || '';
   let isRegister = false;
   let currentChannel = 'BANK';
   let sortDir = 'asc';
   let lang = 'English';
-  let state = { user: {}, today: {}, settings: {}, payment_methods: [], my_orders: [] };
-  let timerInterval = null;
+  let selectedProvider = 'PhonePe';
+  let selectedToolId = null;
+  let pendingSlabToClaim = null;
+  let state = { user: {}, today: {}, settings: {}, payment_methods: [], my_orders: [], milestones: [], active_order: null };
+  let teamCache = null;
+
+  // Auto-fill referral code from URL ?ref=XXXX
+  const urlRef = new URLSearchParams(location.search).get('ref');
+  if (urlRef && !token) {
+    isRegister = true;
+    document.getElementById('authRef').classList.remove('hidden');
+    document.getElementById('authRef').value = urlRef;
+    document.getElementById('authPhone').value = '';
+    document.getElementById('authPass').value = '';
+    document.getElementById('authBtn').innerText = 'Register';
+    document.getElementById('authToggle').innerText = 'Account hai? Login karein';
+  }
 
   async function api(url, opts = {}) {
     const res = await fetch(url, {
@@ -322,27 +530,16 @@
       const data = await api(isRegister ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
       token = data.token;
       localStorage.setItem('kp_token', token);
-      initApp();
+      initApp(true);
     } catch (e) { alert(e.message); }
   }
 
-  function logout() {
-    localStorage.removeItem('kp_token');
-    token = '';
-    location.reload();
-  }
-
+  function logout() { localStorage.removeItem('kp_token'); token = ''; location.reload(); }
   function maskPhone(p) { return p ? p.slice(0,2) + '****' + p.slice(-4) : ''; }
   function copyText(t) { navigator.clipboard.writeText(t); alert('Copied: ' + t); }
-  function toggleLang() {
-    lang = lang === 'English' ? 'Hindi' : 'English';
-    document.getElementById('langLabel').innerText = lang + ' ›';
-  }
-  function toggleSort() {
-    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    document.getElementById('sortBtn').innerText = sortDir === 'asc' ? 'Amount ↑' : 'Amount ↓';
-    loadMarket();
-  }
+  function closePromo() { document.getElementById('promoModal').classList.add('hidden'); }
+  function toggleLang() { lang = lang === 'English' ? 'Hindi' : 'English'; document.getElementById('langLabel').innerText = lang + ' ›'; }
+  function toggleSort() { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; document.getElementById('sortBtn').innerText = sortDir === 'asc' ? 'Amount ↑' : 'Amount ↓'; loadMarket(); }
 
   function switchTab(tab) {
     ['home','deposit','tools','teams','assets'].forEach(t => {
@@ -351,6 +548,10 @@
     });
     if (tab === 'deposit' || tab === 'tools') loadMarket();
     if (tab === 'teams') loadTeams();
+  }
+
+  function getProviderMeta(name) {
+    return PROVIDERS.find(p => p.name.toLowerCase() === String(name || '').toLowerCase()) || PROVIDERS[0];
   }
 
   async function loadDashboard() {
@@ -378,6 +579,20 @@
     document.getElementById('hTodayBonus').innerText = td.today_bonus;
     document.getElementById('hQuota').innerText = `${u.performance_quota}/${Number(u.performance_target).toFixed(2)}`;
 
+    // Daily Quota Milestones
+    const earnedM = (data.milestones || []).filter(m => m.claimed).reduce((sum, m) => sum + m.reward, 0);
+    document.getElementById('mRewardEarned').innerText = earnedM;
+    document.getElementById('mDailyQuota').innerText = '₹' + td.today_deposit;
+    document.getElementById('milestoneTop').innerHTML = (data.milestones || []).map(m => `
+      <div onclick="claimMilestone(${m.target})">
+        <div class="m-coin ${m.claimed ? 'claimed' : (m.eligible ? 'eligible' : '')}">₹</div>
+        <b style="font-size:12px;">${m.reward}</b>
+      </div>
+    `).join('');
+    document.getElementById('milestoneBottom').innerHTML = (data.milestones || []).map(m => `<div>${m.label}</div>`).join('');
+    const pct = Math.min(100, Math.max(6, (td.today_deposit / 50000) * 100));
+    document.getElementById('milestoneFill').style.width = pct + '%';
+
     document.getElementById('dBalance').innerText = '₹' + Number(u.balance).toFixed(2);
     document.getElementById('dTotalDep').innerText = u.total_deposit;
     document.getElementById('dTodayDep').innerText = td.today_deposit;
@@ -395,25 +610,53 @@
     document.getElementById('aWithPend').innerText = u.pending_withdrawal || 0;
     document.getElementById('aAbnormal').innerText = data.abnormal_count;
     document.getElementById('aSubCount').innerText = data.sublines_count;
-    document.getElementById('myRefCode').value = u.referral_code;
 
     document.getElementById('upiList').innerHTML = data.payment_methods.length
-      ? data.payment_methods.map(m => `<div style="padding:8px 0;border-bottom:1px solid #eee;"><b>${m.type}</b>: ${m.upi_id || m.account_no} (${m.account_name || 'Verified'})</div>`).join('')
+      ? data.payment_methods.map(m => {
+          const pm = getProviderMeta(m.provider);
+          return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee;">
+            <div class="p-badge" style="background:${pm.bg};width:34px;height:34px;font-size:13px;">${pm.short}</div>
+            <div><b>${m.provider || m.type}</b><div style="font-size:12px;color:var(--muted);">${m.upi_id || m.account_no}</div></div>
+          </div>`;
+        }).join('')
       : 'No UPI bound yet.';
+
+    renderPendingBanner();
+  }
+
+  async function claimMilestone(target) {
+    try {
+      const res = await api('/api/rewards/claim-milestone', { method: 'POST', body: JSON.stringify({ target }) });
+      alert(res.message);
+      loadDashboard();
+    } catch (e) { alert(e.message); }
   }
 
   function setChannel(ch) {
     currentChannel = ch;
     document.getElementById('chBank').classList.toggle('active', ch === 'BANK');
     document.getElementById('chUsdt').classList.toggle('active', ch === 'USDT');
-    loadMarket();
+    document.getElementById('bankMarketView').classList.toggle('hidden', ch !== 'BANK');
+    document.getElementById('usdtMarketView').classList.toggle('hidden', ch !== 'USDT');
+    if (ch === 'BANK') loadMarket();
+  }
+
+  function renderPendingBanner() {
+    const ao = state.active_order;
+    const box = document.getElementById('pendingBannerBox');
+    if (!ao) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    document.getElementById('pbAmount').innerText = Number(ao.amount).toFixed(2) + ' INR';
+    document.getElementById('pbQuota').innerText = '+' + Number(ao.quota_credit).toFixed(2) + ' >>';
   }
 
   async function loadMarket() {
     const min = document.getElementById('fMin').value;
     const max = document.getElementById('fMax').value;
-    const data = await api(`/api/orders/market?channel=${currentChannel}&min=${min}&max=${max}&sort=${sortDir}`);
+    const data = await api(`/api/orders/market?channel=BANK&min=${min}&max=${max}&sort=${sortDir}`);
     state.my_orders = data.my_orders;
+    state.active_order = data.active_order;
+    renderPendingBanner();
 
     document.getElementById('slabList').innerHTML = data.slabs.length ? data.slabs.map(s => {
       const inc = ((s.sample_amount * s.commission_pct) / 100).toFixed(2);
@@ -421,10 +664,10 @@
       return `
         <div class="slab-card">
           <div class="slab-top">
-            <div><span class="slab-title">${s.slab} INR</span><span class="badge-bank">${currentChannel}</span></div>
+            <div><span class="slab-title">${s.slab} INR</span><span class="badge-bank">BANK</span></div>
             <div style="display:flex;align-items:center;gap:12px;">
               <span style="font-size:18px;font-weight:800;">${s.available_count}</span>
-              <button class="btn-dark btn-sm" onclick="claimOrder('${s.slab}')">🛒 BUY</button>
+              <button class="btn-dark btn-sm" onclick="openSelectToolModal('${s.slab}')">🛒 BUY</button>
             </div>
           </div>
           <div class="slab-bottom">
@@ -443,62 +686,136 @@
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px;">Receiver: ${o.receiver_upi} ${o.utr ? '| UTR: ' + o.utr : ''}</div>
         ${o.abnormal_reason ? `<div style="font-size:12px;color:#b91c1c;">Reason: ${o.abnormal_reason}</div>` : ''}
-        ${o.status === 'LOCKED' ? `<button class="btn-dark btn-sm" style="margin-top:6px;" onclick='openOrderPayModal(${JSON.stringify(o)})'>Pay & Submit UTR</button>` : ''}
+        ${o.status === 'LOCKED' ? `<button class="btn-dark btn-sm" style="margin-top:6px;" onclick='openTransitionScreen(${JSON.stringify(o)})'>Open Transition Info</button>` : ''}
       </div>
     `).join('') : '<div style="color:var(--muted);">No orders claimed yet.</div>';
   }
 
-  async function claimOrder(slab) {
+  // SELECT TOOL MODAL BEFORE CLAIMING ORDER
+  function openSelectToolModal(slab) {
+    if (state.active_order) { openTransitionScreen(state.active_order); return; }
+    if (!state.payment_methods.length) {
+      alert('Pehle apna UPI Tool add karein!');
+      openWalletAddScreen();
+      return;
+    }
+    pendingSlabToClaim = slab;
+    selectedToolId = state.payment_methods[0].id;
+    renderSelectToolModal();
+  }
+
+  function renderSelectToolModal() {
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="width:20px;"></span>
+        <h3>Select Tool</h3>
+        <span style="font-size:20px;cursor:pointer;" onclick="closeModal()">✕</span>
+      </div>
+      ${state.payment_methods.map(m => {
+        const pm = getProviderMeta(m.provider);
+        const sel = m.id === selectedToolId;
+        return `
+          <div class="provider-card ${sel ? 'selected' : ''}" onclick="selectedToolId=${m.id};renderSelectToolModal();">
+            ${pm.rec ? '<span class="ribbon">RECOMMEND</span>' : ''}
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="p-badge" style="background:${pm.bg};">${pm.short}</div>
+              <div>
+                <div style="font-weight:800;font-size:15px;">${m.provider || m.type}</div>
+                <div style="font-size:13px;color:#4b5563;">${m.upi_id || m.account_no}</div>
+              </div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+        `;
+      }).join('')}
+      <p style="font-size:12px;color:#374151;margin:10px 0;">*Payment must be made via <b style="color:#dc2626;">UPI transfers. [Wallet]</b> payments will fail.</p>
+      <div style="background:#fef2f2;border-radius:12px;padding:12px;margin-bottom:14px;">
+        <div style="color:#dc2626;font-weight:800;font-size:13px;margin-bottom:4px;">▲ Warning</div>
+        <div style="font-size:12px;color:#374151;line-height:1.45;">Do not pay via <b style="color:#dc2626;">pocket UPI</b>. Otherwise, your order will be payment failed, and you shall bear all resulting losses at your own risk.</div>
+      </div>
+      <button class="btn-dark" onclick="confirmClaimOrder()">Confirm</button>
+      <button class="btn-outline" style="margin-top:10px;" onclick="closeModal()">Cancel</button>
+    `);
+  }
+
+  async function confirmClaimOrder() {
     try {
-      const data = await api('/api/orders/claim', { method: 'POST', body: JSON.stringify({ slab, channel: currentChannel }) });
+      const data = await api('/api/orders/claim', {
+        method: 'POST',
+        body: JSON.stringify({ slab: pendingSlabToClaim, channel: 'BANK', payment_method_id: selectedToolId })
+      });
+      closeModal();
       await loadDashboard();
       await loadMarket();
-      openOrderPayModal(data.order);
+      openTransitionScreen(data.order);
     } catch (e) { alert(e.message); }
   }
 
-  function openModal(html) {
-    document.getElementById('modalContent').innerHTML = html;
-    document.getElementById('modalBg').classList.remove('hidden');
-  }
-  function closeModal() {
-    clearInterval(timerInterval);
-    document.getElementById('modalBg').classList.add('hidden');
-  }
-
-  function openHowToModal() {
-    openModal(`
-      <h3>How to Use</h3>
-      <ol style="padding-left:18px;margin-top:10px;font-size:13px;line-height:1.7;color:#374151;">
-        <li>Sabse pehle Home tab se apna <b>UPI / Bank</b> bind karein aur task bonus claim karein.</li>
-        <li><b>Deposit</b> tab me jakar BANK ya USDT slab choose karein aur <b>BUY</b> button dabayein.</li>
-        <li>Receiver UPI par payment complete karein aur 15 minute ke andar 12-digit <b>UTR</b> submit karein.</li>
-        <li>Verify hote hi principal + commission + bonus aapke wallet me add ho jayega.</li>
-      </ol>
-      <button class="btn-dark" style="margin-top:14px;" onclick="closeModal()">Got It</button>
-    `);
-  }
-
-  function openOrderPayModal(o) {
-    openModal(`
-      <h3>Complete Payment (${o.order_code})</h3>
-      <p style="font-size:12px;color:#b45309;margin:6px 0;" id="countdownText">Time left: calculating...</p>
-      <div style="background:#f3f4f6;padding:12px;border-radius:10px;margin:10px 0;font-size:13px;">
-        <div>Amount to Pay: <b style="font-size:18px;">₹${o.amount}</b></div>
-        <div style="margin-top:6px;">Pay To (${o.channel}): <b>${o.receiver_upi}</b>
-          <button style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #ccc;cursor:pointer;" onclick="copyText('${o.receiver_upi}')">Copy</button>
-        </div>
-        <div style="margin-top:4px;">Name: ${o.receiver_name}</div>
-        <div style="margin-top:4px;color:#15803d;">Expected Quota Credit: <b>₹${o.quota_credit}</b></div>
+  // FULLSCREEN TRANSITION INFORMATION SCREEN
+  function openTransitionScreen(o) {
+    if (!o) return;
+    const exp = o.locked_until ? new Date(o.locked_until) : new Date(Date.now() + 600000);
+    const expStr = exp.toTimeString().slice(0,8) + '<br/>' + exp.toLocaleDateString('en-GB');
+    document.getElementById('transitionBody').innerHTML = `
+      <div class="ti-header">
+        <span style="font-size:24px;cursor:pointer;" onclick="closeTransitionScreen()">‹</span>
+        <b style="font-size:17px;">Transition Information</b>
+        <button style="background:#9ca3af;color:#fff;border:none;padding:6px 14px;border-radius:16px;font-weight:700;font-size:12px;cursor:pointer;" onclick="cancelOrder(${o.id})">Cancel</button>
       </div>
-      <input id="utrInput" class="input" placeholder="Enter 12-digit UTR / Transaction Hash" />
-      <button class="btn-dark" onclick="submitUtr(${o.id})">Submit UTR</button>
+      <div class="ti-row"><span class="ti-lbl">Task ID</span><span class="ti-val" onclick="copyText('${o.task_id || o.order_code}')">${o.task_id || o.order_code} 📋</span></div>
+      <div class="ti-row"><span class="ti-lbl">Order ID</span><span class="ti-val">${o.order_code}</span></div>
+      <div class="ti-row"><span class="ti-lbl">UTR</span><span class="ti-val" style="color:var(--muted);">${o.utr || 'Pending submission'}</span></div>
+      <div class="ti-grid">
+        <div><div class="ti-lbl">Expire Time</div><div class="ti-val">${expStr}</div></div>
+        <div><div class="ti-lbl">Pay via bank name</div><div class="ti-val">${o.payer_provider || 'UPI'}</div></div>
+      </div>
+      <div class="ti-grid">
+        <div><div class="ti-lbl">Payer VPA</div><div class="ti-val">${o.payer_vpa || '-'}</div></div>
+        <div><div class="ti-lbl">Payer Card ID</div><div class="ti-val">${o.payer_card_id || '-'}</div></div>
+      </div>
+      <div class="ti-grid">
+        <div><div class="ti-lbl">Payee Account / UPI</div><div class="ti-val" onclick="copyText('${o.receiver_upi}')">${o.receiver_upi} 📋</div></div>
+        <div><div class="ti-lbl">Payee Name</div><div class="ti-val">${o.receiver_name}</div></div>
+      </div>
+      <div class="ti-grid">
+        <div><div class="ti-lbl">Payee IFSC</div><div class="ti-val">${o.payee_ifsc || '****2060'}</div></div>
+        <div><div class="ti-lbl">Amount</div><div class="ti-val" onclick="copyText('${o.amount}')">${o.amount} 📋</div></div>
+      </div>
+      <p style="color:#d97706;font-size:13px;font-weight:700;margin:14px 0 24px;line-height:1.45;">
+        Notice: Please verify payment method, amount and address, and ensure full consistency upon payment!!!
+      </p>
+      <button class="btn-dark" onclick="openUpiTransfer('${o.receiver_upi}','${o.receiver_name}',${o.amount})">Go to transfer</button>
+      <button class="btn-outline" style="margin-top:12px;" onclick="openUtrModal(${o.id})">Paid</button>
+      <p style="font-size:12px;color:#4b5563;text-align:center;margin-top:14px;">🟠 Filling in UTR and voucher can speed up order processing.</p>
+    `;
+    document.getElementById('transitionScreen').classList.remove('hidden');
+  }
+
+  function closeTransitionScreen() { document.getElementById('transitionScreen').classList.add('hidden'); }
+
+  function openUpiTransfer(upi, name, amt) {
+    copyText(upi);
+    location.href = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${amt}&cu=INR`;
+  }
+
+  async function cancelOrder(id) {
+    if (!confirm('Kya aap is pending order ko cancel karna chahte hain?')) return;
+    try {
+      const res = await api('/api/orders/cancel', { method: 'POST', body: JSON.stringify({ order_id: id }) });
+      alert(res.message);
+      closeTransitionScreen();
+      loadDashboard();
+      loadMarket();
+    } catch (e) { alert(e.message); }
+  }
+
+  function openUtrModal(orderId) {
+    openModal(`
+      <h3>Submit Payment UTR</h3>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0;">Payment complete karne ke baad 12-digit UTR number enter karein.</p>
+      <input id="utrInput" class="input" placeholder="Enter 12-digit UTR Number" />
+      <button class="btn-dark" onclick="submitUtr(${orderId})">Submit UTR</button>
     `);
-    timerInterval = setInterval(() => {
-      const rem = Math.max(0, Math.floor((o.locked_until - Date.now()) / 1000));
-      const el = document.getElementById('countdownText');
-      if (el) el.innerText = `Time left: ${Math.floor(rem/60)}m ${rem%60}s`;
-    }, 1000);
   }
 
   async function submitUtr(orderId) {
@@ -507,19 +824,47 @@
       const res = await api('/api/orders/submit-utr', { method: 'POST', body: JSON.stringify({ order_id: orderId, utr }) });
       alert(res.message);
       closeModal();
+      closeTransitionScreen();
       loadDashboard();
       loadMarket();
     } catch (e) { alert(e.message); }
   }
 
-  function openBindModal() {
+  // WALLET PROVIDER ADD SCREEN
+  function openWalletAddScreen(defaultProv) {
+    selectedProvider = defaultProv || 'PhonePe';
+    renderWalletProviders();
+    document.getElementById('walletScreen').classList.remove('hidden');
+  }
+  function closeWalletScreen() { document.getElementById('walletScreen').classList.add('hidden'); }
+
+  function renderWalletProviders() {
+    document.getElementById('walletProviderList').innerHTML = PROVIDERS.map(p => {
+      const sel = p.name === selectedProvider;
+      return `
+        <div class="provider-card ${sel ? 'selected' : ''}" onclick="selectedProvider='${p.name}';renderWalletProviders();">
+          ${p.rec ? '<span class="ribbon">RECOMMEND</span>' : ''}
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="p-badge" style="background:${p.bg};">${p.short}</div>
+            <div>
+              <div style="font-weight:800;font-size:15px;margin-bottom:5px;">${p.name}</div>
+              <div>${p.tags.map((t, idx) => `<span class="${idx < 2 ? 'tag-dark' : 'tag-light'}">${t}</span>`).join('')}</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function proceedAddSelectedProvider() {
     openModal(`
-      <h3>Bind UPI / Bank</h3>
-      <input id="bUpi" class="input" placeholder="UPI ID (e.g. name@ybl)" />
+      <h3>Bind ${selectedProvider}</h3>
+      <input id="bUpi" class="input" placeholder="Enter ${selectedProvider} UPI ID (e.g. name@ybl)" />
       <input id="bName" class="input" placeholder="Account Holder Name" />
       <input id="bAcc" class="input" placeholder="Bank Account No (Optional)" />
       <input id="bIfsc" class="input" placeholder="IFSC Code (Optional)" />
-      <button class="btn-dark" onclick="bindUpi()">Save & Claim Task Bonus</button>
+      <button class="btn-dark" onclick="bindUpi()">Save &amp; Claim Bonus</button>
     `);
   }
 
@@ -528,6 +873,7 @@
       const res = await api('/api/upi/bind', {
         method: 'POST',
         body: JSON.stringify({
+          provider: selectedProvider,
           type: document.getElementById('bUpi').value ? 'UPI' : 'BANK',
           upi_id: document.getElementById('bUpi').value,
           account_name: document.getElementById('bName').value,
@@ -537,8 +883,104 @@
       });
       alert(res.message + (res.bonus_awarded ? ` (+₹${res.bonus_awarded} Bonus credited!)` : ''));
       closeModal();
+      closeWalletScreen();
       loadDashboard();
     } catch (e) { alert(e.message); }
+  }
+
+  // USDT DEPOSIT MODAL
+  function openUsdtDepositModal(network) {
+    const addr = network === 'BEP20' ? state.settings.usdt_bep20_address : state.settings.usdt_trc20_address;
+    const fee = network === 'BEP20' ? '0.01U' : '1U';
+    openModal(`
+      <h3>USDT Deposit (${network})</h3>
+      <div style="background:#f3f4f6;padding:12px;border-radius:10px;margin:10px 0;font-size:12px;">
+        <div>Rate: <b>1 USDT ≈ ₹${state.settings.usdt_rate}</b> | Fee: <b>${fee}</b></div>
+        <div style="margin-top:8px;word-break:break-all;">Address:<br/><b>${addr}</b></div>
+        <button class="btn-dark btn-sm" style="margin-top:8px;" onclick="copyText('${addr}')">Copy Address</button>
+      </div>
+      <input id="uAmt" type="number" class="input" placeholder="USDT Amount (Min 10)" />
+      <input id="uHash" class="input" placeholder="Enter Transaction Hash (TXID)" />
+      <button class="btn-dark" onclick="submitUsdtDeposit('${network}')">Submit USDT Deposit</button>
+    `);
+  }
+
+  async function submitUsdtDeposit(network) {
+    try {
+      const res = await api('/api/usdt/deposit', {
+        method: 'POST',
+        body: JSON.stringify({
+          network,
+          usdt_amount: document.getElementById('uAmt').value,
+          tx_hash: document.getElementById('uHash').value
+        })
+      });
+      alert(res.message);
+      closeModal();
+      loadDashboard();
+    } catch (e) { alert(e.message); }
+  }
+
+  // TEAMS TAB
+  async function loadTeams() {
+    const d = await api('/api/teams');
+    teamCache = d;
+    document.getElementById('tTotalDep').innerText = '₹' + d.summary.total_deposit;
+    document.getElementById('tTotalComm').innerText = '₹' + d.summary.team_commission;
+    document.getElementById('tTotalOrders').innerText = d.summary.total_success_order;
+    document.getElementById('tTotalUsers').innerText = d.summary.total_user;
+
+    const p = d.periods;
+    const rows = [
+      ['Team Deposit', p.today.deposit, p.yesterday.deposit, p.weekly.deposit, p.monthly.deposit],
+      ['Commission', p.today.commission, p.yesterday.commission, p.weekly.commission, p.monthly.commission],
+      ['Success Order', p.today.orders, p.yesterday.orders, p.weekly.orders, p.monthly.orders],
+      ['Active User', p.today.active_users, p.yesterday.active_users, p.weekly.active_users, p.monthly.active_users],
+      ['New User', p.today.new_users, p.yesterday.new_users, p.weekly.new_users, p.monthly.new_users]
+    ];
+    document.getElementById('teamDataBody').innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+
+    const inviteUrl = `${location.origin}/?ref=${state.user.referral_code}`;
+    document.getElementById('inviteUrlText').innerText = inviteUrl;
+    document.getElementById('teamQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(inviteUrl)}`;
+
+    document.getElementById('teamLevelsBody').innerHTML = d.levels.map(l => `
+      <tr><td>${l.name}</td><td>${l.number}</td><td>${l.proportion}</td><td>₹${l.earn}</td></tr>
+    `).join('');
+  }
+
+  function shareInvite(platform) {
+    const url = document.getElementById('inviteUrlText').innerText;
+    const msg = `Join ${state.settings.app_name || 'KoraPay'} & earn daily commission! ${url}`;
+    if (platform === 'wa') window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    else if (platform === 'tg') window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(msg)}`, '_blank');
+    else if (platform === 'fb') window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+  }
+
+  function openSublinesModal() {
+    const list = teamCache ? teamCache.sublines : [];
+    openModal(`
+      <h3>My Sublines (${list.length})</h3>
+      <div style="margin-top:10px;">
+        ${list.length ? list.map(s => `<div style="padding:8px 0;border-bottom:1px solid #eee;font-size:13px;">ID: <b>${s.uid}</b> (${maskPhone(s.phone)}) — Deposit: ₹${s.total_deposit}</div>`).join('') : '<p style="color:var(--muted);">Abhi koi subline nahi hai.</p>'}
+      </div>
+    `);
+  }
+
+  // COMMON MODALS
+  function openModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.remove('hidden'); }
+  function closeModal() { document.getElementById('modalBg').classList.add('hidden'); }
+
+  function openHowToModal() {
+    openModal(`
+      <h3>How to Use</h3>
+      <ol style="padding-left:18px;margin-top:10px;font-size:13px;line-height:1.7;color:#374151;">
+        <li>Home ya Tools me jakar apna UPI Wallet (PhonePe, Paytm, Mobikwik, etc.) bind karein.</li>
+        <li>Deposit tab me BANK slab select karke BUY dabayein aur apna UPI Tool choose karein.</li>
+        <li>Transition Information screen par receiver ko transfer karein aur Paid daba kar 12-digit UTR submit karein.</li>
+      </ol>
+      <button class="btn-dark" style="margin-top:14px;" onclick="closeModal()">Got It</button>
+    `);
   }
 
   function openWithdrawModal() {
@@ -572,7 +1014,7 @@
     const data = await api('/api/wallet/history');
     const rows = filterType === 'ALL' ? data.transactions : data.transactions.filter(t => t.type === filterType);
     openModal(`
-      <h3>${filterType === 'ALL' ? 'Bill History' : 'Bonus History'}</h3>
+      <h3>${filterType === 'ALL' ? 'Bill History' : filterType.replace('_',' ') + ' History'}</h3>
       <div style="margin-top:10px;">
         ${rows.length ? rows.map(r => `
           <div style="padding:8px 0;border-bottom:1px solid #eee;font-size:13px;display:flex;justify-content:space-between;">
@@ -587,7 +1029,7 @@
   function openPasswordModal(type) {
     openModal(`
       <h3>Change ${type === 'secondary' ? 'Secondary' : 'Login'} Password</h3>
-      <input id="pOld" type="password" class="input" placeholder="Current Password (blank if setting 1st time)" />
+      <input id="pOld" type="password" class="input" placeholder="Current Password" />
       <input id="pNew" type="password" class="input" placeholder="New Password" />
       <button class="btn-dark" onclick="changePass('${type}')">Update</button>
     `);
@@ -604,27 +1046,45 @@
     } catch (e) { alert(e.message); }
   }
 
-  async function loadTeams() {
-    const data = await api('/api/teams');
-    document.getElementById('sublinesList').innerHTML = data.sublines.length
-      ? data.sublines.map(s => `<div style="padding:6px 0;border-bottom:1px solid #eee;">ID: <b>${s.uid}</b> (${maskPhone(s.phone)}) — Deposit: ₹${s.total_deposit}</div>`).join('')
-      : 'Abhi koi subline join nahi hui hai.';
-    document.getElementById('teamCommList').innerHTML = data.commissions.length
-      ? data.commissions.map(c => `<div style="padding:6px 0;border-bottom:1px solid #eee;">+₹${c.amount} — ${c.note}</div>`).join('')
-      : 'No team commission yet.';
-  }
+  // LIVE TIMERS (Midnight Daily Reset + Pending Order Countdown)
+  setInterval(() => {
+    const now = new Date();
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    const diff = Math.max(0, Math.floor((end - now) / 1000));
+    const hh = String(Math.floor(diff / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+    const ss = String(diff % 60).padStart(2, '0');
+    if (document.getElementById('midH')) {
+      document.getElementById('midH').innerText = hh;
+      document.getElementById('midM').innerText = mm;
+      document.getElementById('midS').innerText = ss;
+    }
 
-  async function initApp() {
+    if (state.active_order && state.active_order.locked_until) {
+      const rem = Math.max(0, Math.floor((state.active_order.locked_until - Date.now()) / 1000));
+      const pm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ps = String(rem % 60).padStart(2, '0');
+      const el = document.getElementById('pbTimer');
+      if (el) el.innerText = `00:${pm}:${ps}`;
+    }
+  }, 1000);
+
+  async function initApp(justLoggedIn = false) {
     if (!token) return;
     try {
       await loadDashboard();
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('mainView').classList.remove('hidden');
+      if (justLoggedIn || !sessionStorage.getItem('promo_seen')) {
+        document.getElementById('promoModal').classList.remove('hidden');
+        sessionStorage.setItem('promo_seen', '1');
+      }
     } catch {
       logout();
     }
   }
-  initApp();
+  initApp(false);
 </script>
 </body>
 </html>
